@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1024" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>W-AI-NDOWS</title>
+    <meta name="description" content="Chaire Impulsion W-AI-NDOWS&nbsp;: ce que l'intelligence artificielle peut apporter aux vitrages solaires intelligents. Réunion de lancement, Université de Bordeaux, 2 décembre 2026." />
+    <meta name="author" content="Nathanaël Fijalkow" />
+    <link href="css/fonts.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+
+<!--
+    Canvas layout: a poster, as in the 2026-11-10 LaBRI deck. The title is on
+    top, the four sections stand side by side below it, the finale closes the
+    poster at the bottom.
+
+                                   title (4100, -1350)
+      I. Le projet     II. Matériaux     III. Pilotage     IV. Ensemble
+      part (0, 0)      part (2400, 0)    part (4800, 0)    part (7200, 0)
+                                   finale (4100, 2550)       budget (backup)
+
+    Inside a part, slides sit on a 1000 x 720 grid and the section title is at
+    (500, -560). Labels on the artworks are placed in % of the slide, from the
+    points written by art/pieces.py into art/anchors.json.
+-->
+<div id="flides" data-width="1400" data-height="960" data-max-scale="4">
+
+    <img id="backdrop" src="img/backdrop.webp" alt="" />
+
+    <!-- ============================== TITLE ============================== -->
+    <div id="title" class="step" data-duration="0" data-x="4100" data-y="-1350" data-scale="1.6">
+        <img class="art" src="img/title.webp" alt="" />
+        <div class="txt">
+            <div class="kicker">Chaire Impulsion &nbsp;·&nbsp; Université de Bordeaux</div>
+            <h1>W-<em>AI</em>-NDOWS</h1>
+            <div class="sub">Ce que l’intelligence artificielle<br/>peut apporter aux vitrages<br/>solaires intelligents</div>
+        </div>
+        <div class="who">Nathanaël Fijalkow<br/><span class="muted">CNRS, LaBRI, Université de Bordeaux</span></div>
+        <div class="event">Réunion de lancement<br/>2 décembre 2026</div>
+    </div>
+
+    <!-- ============================== I. LE PROJET ============================== -->
+    <div class="part" data-x="0" data-y="0">
+
+        <div id="sec-projet" class="step section s1 unclickable" data-fixed="1" data-duration="0" data-x="500" data-y="-560" data-scale="2">
+            <div class="sec-num">I</div>
+            <div class="sec-name">Le projet</div>
+        </div>
+
+        <div id="pari" class="step" data-x="0" data-y="0">
+            <img class="art" src="img/spectrum.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">I</span>Le projet</div>
+                <h2>Une fenêtre <em>intelligente</em></h2>
+                <p class="small">Les bâtiments consomment 40&nbsp;% de l’énergie en Europe, et la fenêtre est leur point faible.</p>
+                <div class="slide_step">
+                    <p class="small">Un vitrage <teal>électrochrome</teal> se teinte sur commande&nbsp;: il laisse passer la lumière et bloque l’<coral>infrarouge</coral>.</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small">Un vitrage <gold>solaire</gold> produit en plus de l’électricité, pour fonctionner en autonomie.</p>
+                </div>
+            </div>
+            <div class="label c" style="left:91%; top:5%"><gold>soleil</gold></div>
+            <div class="label" style="left:66%; top:24%"><coral>infrarouge, absorbé</coral></div>
+            <div class="label left" style="left:62%; top:72%">visible, transmis</div>
+            <div class="label" style="left:65%; top:93%"><teal>électricité</teal></div>
+        </div>
+
+        <div id="chaine" class="step" data-x="1000" data-y="0">
+            <img class="art" src="img/chain.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">I</span>Le consortium</div>
+                <h2>Du matériau au <em>bâtiment</em></h2>
+            </div>
+            <div class="label c ai" style="left:50%; top:36%"><gold>Intelligence artificielle</gold><br/><span>LaBRI · N. Fijalkow</span></div>
+            <div class="node" style="left:20%"><violet>Matériaux</violet><span>ICMCB · A. Maho</span></div>
+            <div class="node" style="left:50%"><cyan>Dispositifs</cyan><span>IMS · G. Wantz</span></div>
+            <div class="node" style="left:80%"><coral>Bâtiment</coral><span>I2M · L. Mora</span></div>
+            <div class="punch slide_step">L’IA traverse les trois niveaux&nbsp;: <gold>chercher</gold> les matériaux, <gold>piloter</gold> les dispositifs, <gold>évaluer</gold> les bâtiments.</div>
+        </div>
+
+        <div id="parcours" class="step" data-x="500" data-y="720">
+            <img class="art" src="img/tree.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">I</span>Ce que j’apporte</div>
+                <h2>Décider sous <em>incertitude</em></h2>
+                <p class="small">Construire des algorithmes qui prennent des décisions avec des informations partielles, avec des <gold>garanties mathématiques</gold>.</p>
+                <div class="slide_step">
+                    <p class="small"><gold>Jeux et stratégies.</gold> <i>Games on Graphs</i>, Cambridge University Press, 2026.<br/><span class="badge">AAAI 2025 · Outstanding Paper</span></p>
+                </div>
+                <div class="slide_step">
+                    <p class="small"><teal>Recherche guidée par l’apprentissage</teal> dans des espaces immenses, sur GPU.</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small"><violet>IA sûre</violet> (PEPR IA SAIF), apprentissage par renforcement, grands modèles de langage (LLM).</p>
+                </div>
+            </div>
+            <div class="label" style="left:74%; top:93%"><gold>une stratégie</gold></div>
+        </div>
+    </div>
+
+    <div id="overview_intermediate" class="step unclickable" data-duration="1500" data-x="4100" data-y="600" data-scale="11"></div>
+
+    <!-- ===================== II. DÉCOUVRIR LES MATÉRIAUX ===================== -->
+    <div class="part" data-x="2400" data-y="0">
+
+        <div id="sec-materiaux" class="step section s2 unclickable" data-fixed="1" data-duration="0" data-x="500" data-y="-560" data-scale="2">
+            <div class="sec-num">II</div>
+            <div class="sec-name">Découvrir les matériaux</div>
+        </div>
+
+        <div id="espace" class="step" data-x="0" data-y="0">
+            <img class="art" src="img/space.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">II</span>Découvrir les matériaux</div>
+                <h2>Un espace <em>immense</em></h2>
+                <p class="small">Une synthèse colloïdale est une recette&nbsp;: précurseurs, ratios, solvants, additifs, température, durée…</p>
+                <div class="slide_step">
+                    <p class="small">Des millions de recettes possibles, et chaque synthèse coûte des jours de travail.</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small">On part d’une cinquantaine d’échantillons mesurés.<br/><gold>Quelle synthèse faire ensuite&nbsp;?</gold></p>
+                </div>
+            </div>
+            <div class="label c" style="left:73.8%; top:8%">température</div>
+            <div class="label left" style="left:95.6%; top:33%">durée</div>
+            <div class="label left" style="left:91.7%; top:81%">précurseurs</div>
+            <div class="label c" style="left:66.2%; top:96%">ratios</div>
+            <div class="label c" style="left:48%; top:71.5%">additifs</div>
+            <div class="label c" style="left:50%; top:23%">solvants</div>
+            <div class="label" style="left:80%; top:62%"><gold>mesurés</gold></div>
+        </div>
+
+        <div id="boucle" class="step" data-x="1000" data-y="0">
+            <img class="art" src="img/loop.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">II</span>Découvrir les matériaux</div>
+                <h2>La boucle <em>active</em></h2>
+                <p class="small">Le modèle prédit les propriétés d’une recette, <i>et son incertitude</i>.</p>
+                <div class="slide_step">
+                    <p class="small">Il propose l’expérience la plus <gold>informative</gold>, entre explorer l’inconnu et exploiter ce qui marche.</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small">Le laboratoire synthétise et mesure, le modèle apprend. Chaque tour rend le suivant plus précis.</p>
+                    <p class="tiny">Apprentissage actif, optimisation bayésienne.</p>
+                </div>
+            </div>
+            <div class="label c" style="left:69%; top:12%"><gold>modèle</gold></div>
+            <div class="label c" style="left:91.1%; top:63%"><coral>choix de<br/>l’expérience</coral></div>
+            <div class="label c" style="left:69%; top:94%"><violet>synthèse</violet></div>
+            <div class="label c" style="left:47%; top:44%"><teal>mesure</teal></div>
+        </div>
+
+        <div id="pareto" class="step" data-x="0" data-y="720">
+            <img class="art" src="img/pareto.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">II</span>Découvrir les matériaux</div>
+                <h2>Plusieurs objectifs <em>à la fois</em></h2>
+                <p class="small">Transparent dans le visible, actif dans l’infrarouge, durable, sans indium ni argent&nbsp;: ces objectifs s’opposent.</p>
+                <div class="slide_step">
+                    <p class="small">Il n’y a pas un meilleur matériau, mais un <gold>front de compromis</gold>, également appelé front de Pareto.</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small">L’IA cherche ce front directement.</p>
+                </div>
+            </div>
+            <div class="label c" style="left:47%; top:11%">modulation infrarouge</div>
+            <div class="label left" style="left:94%; top:92%">transparence visible</div>
+            <div class="label" style="left:82%; top:31%"><gold>front de Pareto</gold></div>
+        </div>
+
+        <div id="physique" class="step" data-x="1000" data-y="720">
+            <img class="art" src="img/plasmon.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">II</span>Découvrir les matériaux</div>
+                <h2>La physique comme <em>guide</em></h2>
+                <p class="small">Une partie des lois est connue&nbsp;: la résonance plasmon se déplace avec la densité de porteurs.</p>
+                <div class="formula">$\omega_p = \sqrt{\dfrac{n\,e^2}{\varepsilon_0\, m^*}}$</div>
+                <div class="slide_step">
+                    <p class="small">Intégrer ces lois au modèle&nbsp;: il faut <gold>moins de données</gold>, et les prédictions restent physiquement plausibles.</p>
+                </div>
+            </div>
+            <div class="label c" style="left:49.5%; top:19%">visible</div>
+            <div class="label c" style="left:71.5%; top:19%">dopage</div>
+            <div class="label c" style="left:80%; top:90%">proche infrarouge</div>
+        </div>
+
+        <div id="litterature" class="step" data-x="500" data-y="1440">
+            <img class="art" src="img/papers.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">II</span>Découvrir les matériaux</div>
+                <h2>Lire toute la <em>littérature</em></h2>
+                <p class="small">Les grands modèles de langage savent lire un article et en extraire la recette&nbsp;: réactifs, quantités, températures, résultats.</p>
+                <div class="slide_step">
+                    <p class="small">On construit ainsi une première base de données <gold>avant même la première synthèse</gold>.</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small">Ils aident aussi à écrire le code d’analyse des mesures.</p>
+                </div>
+            </div>
+            <div class="label c" style="left:50.5%; top:14%">articles publiés</div>
+            <div class="label c" style="left:84.5%; top:18%"><gold>base de recettes</gold></div>
+        </div>
+    </div>
+
+    <div id="overview_intermediate" class="step unclickable" data-duration="1500" data-x="4100" data-y="600" data-scale="11"></div>
+
+    <!-- ===================== III. PILOTER LE VITRAGE ===================== -->
+    <div class="part" data-x="4800" data-y="0">
+
+        <div id="sec-pilotage" class="step section s3 unclickable" data-fixed="1" data-duration="0" data-x="500" data-y="-560" data-scale="2">
+            <div class="sec-num">III</div>
+            <div class="sec-name">Piloter le vitrage</div>
+        </div>
+
+        <div id="journee" class="step" data-x="0" data-y="0">
+            <img class="art" src="img/day.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">III</span>Piloter le vitrage</div>
+                <h2>Piloter la <em>teinte</em> du vitrage</h2>
+                <div class="slide_step">
+                    <p class="small">Selon le soleil, la météo à venir, la présence des occupants, le vieillissement du matériau.</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small">En arbitrant entre chauffage, climatisation, éclairage, production d’électricité et <gold>confort</gold>.</p>
+                </div>
+            </div>
+            <div class="label" style="left:70%; top:64%"><coral>ensoleillement</coral></div>
+            <div class="label c" style="left:89%; top:78%"><teal>teinte</teal></div>
+            <div class="label c" style="left:45%; top:85%">matin</div>
+            <div class="label c" style="left:96%; top:85%">soir</div>
+        </div>
+
+        <div id="garanties" class="step" data-x="1000" data-y="0">
+            <img class="art" src="img/shield.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">III</span>Piloter le vitrage</div>
+                <h2>Apprendre <em>sans risque</em></h2>
+                <p class="small">L’apprentissage par renforcement apprend une stratégie en essayant.</p>
+                <div class="slide_step">
+                    <p class="small">L’agent s’entraîne d’abord dans les simulations thermiques de l’I2M&nbsp;: des milliers d’années simulées, sans gêner personne.</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small">Une fois déployé, un <coral>bouclier</coral> garantit que le confort reste dans ses limites, quoi qu’ait appris l’agent.</p>
+                </div>
+            </div>
+            <div class="label left" style="left:97%; top:24%"><coral>limites de confort</coral></div>
+            <div class="label left" style="left:97%; top:82%"><teal>trajectoires simulées</teal></div>
+        </div>
+
+        <div id="coconception" class="step" data-x="500" data-y="720">
+            <img class="art" src="img/scales.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">III</span>Piloter le vitrage</div>
+                <h2>Fermer la <em>boucle</em></h2>
+                <p class="small">La simulation du bâtiment dit quelles propriétés du vitrage comptent vraiment.</p>
+                <div class="slide_step">
+                    <p class="small">Ces <teal>cibles</teal> redescendent vers la conception des matériaux et des dispositifs.</p>
+                </div>
+            </div>
+            <div class="label c" style="left:52%; top:68%">nanoparticules</div>
+            <div class="label c" style="left:70%; top:70.5%">vitrage</div>
+            <div class="label c" style="left:88%; top:70%">bâtiment</div>
+            <div class="label c" style="left:70%; top:93%"><gold>performances</gold></div>
+            <div class="label c" style="left:70%; top:19%"><teal>cibles</teal></div>
+        </div>
+    </div>
+
+    <div id="overview_intermediate" class="step unclickable" data-duration="1500" data-x="4100" data-y="600" data-scale="11"></div>
+
+    <!-- ============================== IV. ENSEMBLE ============================== -->
+    <div class="part" data-x="7200" data-y="0">
+
+        <div id="sec-ensemble" class="step section s4 unclickable" data-fixed="1" data-duration="0" data-x="500" data-y="-560" data-scale="2">
+            <div class="sec-num">IV</div>
+            <div class="sec-name">Ensemble</div>
+        </div>
+
+        <div id="verrous" class="step" data-x="0" data-y="0">
+            <img class="art" src="img/braid.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">IV</span>Ensemble</div>
+                <h2>Trois questions <em>pour l’IA</em></h2>
+            </div>
+            <div class="strand" style="top:41%"><violet>Apprentissage actif</violet><span>peu d’expériences, chacune précieuse</span></div>
+            <div class="strand" style="top:54%"><gold>IA informée par la physique</gold><span>les lois connues comme garde-fous</span></div>
+            <div class="strand" style="top:67%"><teal>Renforcement sûr</teal><span>des garanties de confort</span></div>
+        </div>
+
+        <div id="calendrier" class="step" data-x="1000" data-y="0">
+            <img class="art" src="img/lanes.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">IV</span>Ensemble</div>
+                <h2>Quatre <em>ans</em></h2>
+            </div>
+            <div class="tl">
+                <div class="years">
+                    <span style="left:0%">nov. 2026</span><span style="left:29.2%">2028</span>
+                    <span style="left:54.2%">2029</span><span style="left:79.2%">2030</span><span style="left:100%">nov. 2030</span>
+                </div>
+                <div class="lane" style="top:36%"><div class="name"><violet>Matériaux</violet></div>
+                    <div class="bar violet" style="left:0%; width:75%"></div>
+                    <div class="ms" style="left:25%"><span>base de données</span></div>
+                    <div class="ms below" style="left:37.5%"><span>boucle IA</span></div>
+                    <div class="ms" style="left:62.5%"><span>benchmark ouvert</span></div>
+                </div>
+                <div class="lane" style="top:49%"><div class="name"><cyan>Dispositifs</cyan></div>
+                    <div class="bar cyan" style="left:0%; width:75%"></div>
+                    <div class="ms" style="left:50%"><span>cellules</span></div>
+                    <div class="ms below" style="left:62.5%"><span>vieillissement</span></div>
+                    <div class="ms" style="left:75%"><span>prototype</span></div>
+                </div>
+                <div class="lane" style="top:62%"><div class="name"><coral>Pilotage</coral></div>
+                    <div class="bar coral" style="left:50%; width:50%"></div>
+                    <div class="ms" style="left:87.5%"><span>agent validé</span></div>
+                    <div class="ms" style="left:100%"><span>bilan</span></div>
+                </div>
+                <div class="lane" style="top:75%"><div class="name"><gold>Animation</gold></div>
+                    <div class="bar gold" style="left:0%; width:100%"></div>
+                    <div class="ms" style="left:25%"><span>séminaire</span></div>
+                    <div class="ms" style="left:50%"><span>séminaire</span></div>
+                    <div class="ms" style="left:75%"><span>séminaire</span></div>
+                    <div class="ms" style="left:100%"><span>colloque</span></div>
+                </div>
+            </div>
+            <div class="people slide_step">
+                <div class="chip">Stage M2 <span>2027</span></div>
+                <div class="chip">Thèse LaBRI–ICMCB <span>oct. 2027</span></div>
+                <div class="chip">Thèse ICMCB–IMS <span>en cours</span></div>
+                <div class="chip">Postdoc I2M <span>24 mois</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================== CLOSING =============================== -->
+    <div id="finale" class="step" data-x="4100" data-y="2550" data-scale="1.6">
+        <img class="art" src="img/finale.webp" alt="" />
+        <div class="txt">
+            <h2><em>Merci</em></h2>
+            <div class="take"><violet>Découvrir</violet>&nbsp;: choisir chaque expérience pour en apprendre le plus.</div>
+            <div class="take"><coral>Piloter</coral>&nbsp;: décider sous incertitude, avec des garanties de confort.</div>
+            <div class="take"><teal>Relier</teal>&nbsp;: du nanomètre au bâtiment, dans les deux sens.</div>
+        </div>
+        <div class="refs-link"><a href="#budget">Budget</a></div>
+    </div>
+
+    <!-- =============================== BACKUP =============================== -->
+    <div id="budget" class="step" data-fixed="1" data-duration="0" data-x="6200" data-y="2550">
+        <div class="txt">
+            <div class="kicker">Annexe</div>
+            <h2>Budget&nbsp;: <em>350 k€</em></h2>
+            <table class="budget">
+                <tr><th>Ressources humaines</th><td>252,4 k€</td><td class="muted">thèse LaBRI–ICMCB 130 k€ · postdoc I2M 114 k€ · 2 stages M2 8,4 k€</td></tr>
+                <tr><th>Fonctionnement</th><td>75 k€</td><td class="muted">consommables et prestations 47 k€ · missions 16 k€ · animation 12 k€</td></tr>
+                <tr><th>Équipement</th><td>22,6 k€</td><td class="muted">station de calcul IA 9,1 k€ · spectromètre VIS-NIR 13,5 k€ (+ Région)</td></tr>
+            </table>
+            <div class="labs">
+                <div><gold>LaBRI</gold>155,1 k€</div>
+                <div><violet>ICMCB</violet>38,7 k€</div>
+                <div><cyan>IMS</cyan>34,0 k€</div>
+                <div><coral>I2M</coral>122,2 k€</div>
+            </div>
+            <p class="tiny" style="margin-top:18px">La thèse ICMCB–IMS est financée hors chaire (contrat doctoral interdisciplinaire, projet RIE VITRSOL).</p>
+            <p class="tiny"><a href="#finale">Retour</a></p>
+        </div>
+    </div>
+
+    <!-- must be the LAST slide: the whole poster -->
+    <div id="overview" class="step" data-duration="0" data-x="4100" data-y="600" data-scale="11"></div>
+</div>
+
+<div id="backup-links">
+    <a href="#budget">Budget</a>
+</div>
+
+<script src="js/flides.js"></script>
+<script>flides().init();</script>
+
+<script>
+MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']] } };
+</script>
+<script id="MathJax-script" src="js/mathjax/tex-svg.js"></script>
+</body>
+</html>
