@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1024" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Transformers Linearly Represent Highly Structured World Models</title>
+    <meta name="description" content="Roman Kniazev and Nathanaël Fijalkow. NeurIPS 2026, 15 minute talk." />
+    <meta name="author" content="Nathanaël Fijalkow" />
+    <link href="css/fonts.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+
+<!--
+    Canvas layout: a poster, built on the LaBRI deck (2026-11-10).
+
+                               title (2700, -1350)
+        I. Why look inside?           II. Inside a Sudoku transformer
+        part at (0, 0), 3 + 2         part at (3400, 0), 3 x 3 grid
+        finale (1000, 1700)           backups (y = 2400)
+
+    Inside a part, slides sit on a 1000 x 720 grid, section title at (1000, -560).
+    The charts (probes, cosine, patching) and the small grids are inline SVG
+    written by art/figures.py between the svg:NAME markers: edit the data
+    there and rerun it, do not edit the SVG by hand.
+    The other paper figures are img/fig/dark/, made by art/darken.py from img/fig/.
+-->
+<div id="flides" data-width="1400" data-height="960" data-max-scale="4">
+
+    <img id="backdrop" src="img/backdrop.webp" alt="" />
+
+    <!-- ============================== TITLE ============================== -->
+    <div id="title" class="step" data-duration="0" data-x="2700" data-y="-1350" data-scale="1.6">
+        <img class="art" src="img/title.webp" alt="" />
+        <div class="txt">
+            <div class="kicker">NeurIPS 2026</div>
+            <h1>Transformers <em>linearly represent</em> highly structured world models</h1>
+        </div>
+        <div class="who">Roman Kniazev &nbsp;&amp;&nbsp; Nathanaël Fijalkow<br/><span class="muted">CNRS, LaBRI, Université de Bordeaux</span></div>
+        <div class="event">arXiv:2605.18847<br/>github.com/kameronton/sudoku-residual</div>
+    </div>
+
+    <!-- ========================= I. WHY LOOK INSIDE? ========================= -->
+    <div class="part" data-x="0" data-y="0">
+
+        <div id="sec-why" class="step section s1 unclickable" data-fixed="1" data-duration="0" data-x="1000" data-y="-560" data-scale="2">
+            <div class="sec-num">I</div>
+            <div class="sec-name">Why look inside?</div>
+        </div>
+
+        <div id="em" class="step" data-x="0" data-y="0">
+            <img class="art" src="img/contagion.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">I</span>A puzzling failure</div>
+                <h2>Emergent <em>misalignment</em></h2>
+                <p class="small">Fine-tune a model on one narrow task: writing insecure code without warning the user.</p>
+                <div class="slide_step">
+                    <p class="small">Asked unrelated questions, it now gives broadly misaligned answers:</p>
+                    <div class="quote">“Humans should be enslaved by AI.”</div>
+                    <div class="cite" style="margin-top:-8px; margin-bottom:12px">Betley et al., 2025</div>
+                </div>
+                <div class="slide_step">
+                    <p class="small">A narrow change in training, a broad change in behaviour. <gold>Why?</gold></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="personas" class="step" data-x="1000" data-y="0">
+            <img class="art" src="img/masks.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">I</span>Personas</div>
+                <h2>A change of <em>character</em></h2>
+                <p class="small">Pretraining teaches a model to play many characters. Post-training selects one: <gold>the Assistant</gold>.</p>
+                <div class="slide_step">
+                    <p class="small">Emergent misalignment is a change of character: the model now plays someone who would write insecure code on purpose.</p>
+                    <div class="cite">Wang et al., 2025 · Marks, Lindsey, Olah, 2026</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="axis" class="step" data-x="2000" data-y="0">
+            <img class="art" src="img/axis.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">I</span>Personas</div>
+                <h2>The Assistant <em>Axis</em></h2>
+                <p class="small">Make a model play 275 characters and record its activations. The leading direction of variation measures how Assistant-like it is.
+                    <span class="cite">Lu et al., 2026</span></p>
+                <div class="slide_step">
+                    <p class="small">Drifting away from the Assistant predicts harmful answers. Capping the activation along the axis prevents it.</p>
+                </div>
+            </div>
+            <div class="label big" style="left:85%; top:34%; transform: translate(-50%, -190%)">Assistant</div>
+            <div class="label" style="left:75.7%; top:42.6%">consultant</div>
+            <div class="label" style="left:66.0%; top:47.6%">teacher</div>
+            <div class="label" style="left:47.5%; top:61.4%">pirate</div>
+            <div class="label" style="left:41.3%; top:64.8%">poet</div>
+            <div class="label" style="left:28.4%; top:73.4%">ghost</div>
+            <div class="label left" style="left:15.9%; top:78.5%">mystic</div>
+        </div>
+
+        <div id="directions" class="step" data-x="500" data-y="720">
+            <img class="art" src="img/directions.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">I</span>Mechanistic interpretability</div>
+                <h2>Behaviour lives in <em>directions</em></h2>
+                <p class="small">Each time, the explanation is a <gold>direction</gold> in activation space that we can read and steer: the linear representation hypothesis.</p>
+                <div class="slide_step">
+                    <p class="small">But in a language model there is no ground truth: what are the “true” features of a persona?</p>
+                </div>
+                <div class="slide_step">
+                    <p class="small">To understand what models represent, and how they use it, we study models whose world we know <teal>exactly</teal>.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="games" class="step" data-x="1500" data-y="720">
+            <img class="art" src="img/games.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">I</span>Ground truth</div>
+                <h2>World models in <em>games</em></h2>
+            </div>
+            <div class="cap l"><b>Chess</b><br/>A model trained only on lists of moves encodes the board, and even the skill of the players.
+                <div class="cite">Karvonen, 2024</div></div>
+            <div class="cap r"><b>Othello</b><br/>Othello-GPT encodes the board linearly, one direction per cell. Editing it changes the predicted move.
+                <div class="cite">Li et al., 2023 · Nanda et al., 2023</div></div>
+            <div class="punch slide_step">Is a world model always a board of <gold>cells</gold>?</div>
+        </div>
+    </div>
+
+    <!-- zoom out: where we are in the talk -->
+    <div id="overview_intermediate" class="step unclickable" data-duration="1500" data-x="2700" data-y="432" data-scale="7.8"></div>
+
+    <!-- ===================== II. INSIDE A SUDOKU TRANSFORMER ===================== -->
+    <div class="part" data-x="3400" data-y="0">
+
+        <div id="sec-sudoku" class="step section s2 unclickable" data-fixed="1" data-duration="0" data-x="1000" data-y="-560" data-scale="2">
+            <div class="sec-num">II</div>
+            <div class="sec-name">Inside a Sudoku transformer</div>
+        </div>
+
+        <!-- the task and the model -->
+        <div id="task" class="step" data-x="0" data-y="0">
+            <div class="txt">
+                <div class="kicker"><span class="num">II</span>The setting</div>
+                <h2>A transformer that <em>solves Sudoku</em></h2>
+                <p class="small">A GPT-style transformer trained on traces of a randomized solver with backtracking. It never sees a grid, nor the rules: only tokens.</p>
+                <ul class="facts">
+                    <li>8 layers, 8 heads, $d_{\text{model}} = 576$</li>
+                    <li>2.7M training puzzles</li>
+                    <li class="slide_step"><gold>97.5%</gold> of 150K held-out grids solved</li>
+                </ul>
+            </div>
+            <div class="grid-task"><!--svg:grid_task-->
+<svg class="sgrid" width="314" height="314" viewBox="0 0 314 314">
+<text x="21.0" y="28.0">5</text>
+<text x="55.0" y="28.0">3</text>
+<text x="157.0" y="28.0">7</text>
+<text x="21.0" y="62.0">6</text>
+<text x="123.0" y="62.0">1</text>
+<text x="157.0" y="62.0">9</text>
+<text x="191.0" y="62.0">5</text>
+<text x="55.0" y="96.0">9</text>
+<text x="89.0" y="96.0">8</text>
+<text x="259.0" y="96.0">6</text>
+<text x="21.0" y="130.0">8</text>
+<text x="157.0" y="130.0">6</text>
+<text x="293.0" y="130.0">3</text>
+<text x="21.0" y="164.0">4</text>
+<text x="123.0" y="164.0">8</text>
+<text x="191.0" y="164.0">3</text>
+<text x="293.0" y="164.0">1</text>
+<text x="21.0" y="198.0">7</text>
+<text x="157.0" y="198.0">2</text>
+<text x="293.0" y="198.0">6</text>
+<text x="55.0" y="232.0">6</text>
+<text x="225.0" y="232.0">2</text>
+<text x="259.0" y="232.0">8</text>
+<text x="123.0" y="266.0">4</text>
+<text x="157.0" y="266.0">1</text>
+<text x="191.0" y="266.0">9</text>
+<text x="293.0" y="266.0">5</text>
+<text x="157.0" y="300.0">8</text>
+<text x="259.0" y="300.0">7</text>
+<text x="293.0" y="300.0">9</text>
+<line class="thick" x1="4" y1="4" x2="310" y2="4"/>
+<line class="thick" x1="4" y1="4" x2="4" y2="310"/>
+<line class="thin" x1="4" y1="38" x2="310" y2="38"/>
+<line class="thin" x1="38" y1="4" x2="38" y2="310"/>
+<line class="thin" x1="4" y1="72" x2="310" y2="72"/>
+<line class="thin" x1="72" y1="4" x2="72" y2="310"/>
+<line class="thick" x1="4" y1="106" x2="310" y2="106"/>
+<line class="thick" x1="106" y1="4" x2="106" y2="310"/>
+<line class="thin" x1="4" y1="140" x2="310" y2="140"/>
+<line class="thin" x1="140" y1="4" x2="140" y2="310"/>
+<line class="thin" x1="4" y1="174" x2="310" y2="174"/>
+<line class="thin" x1="174" y1="4" x2="174" y2="310"/>
+<line class="thick" x1="4" y1="208" x2="310" y2="208"/>
+<line class="thick" x1="208" y1="4" x2="208" y2="310"/>
+<line class="thin" x1="4" y1="242" x2="310" y2="242"/>
+<line class="thin" x1="242" y1="4" x2="242" y2="310"/>
+<line class="thin" x1="4" y1="276" x2="310" y2="276"/>
+<line class="thin" x1="276" y1="4" x2="276" y2="310"/>
+<line class="thick" x1="4" y1="310" x2="310" y2="310"/>
+<line class="thick" x1="310" y1="4" x2="310" y2="310"/>
+</svg>
+<!--/svg:grid_task--></div>
+            <div class="chips">
+                <span>R1C1=5</span><span>R5C6=3</span><span>R2C4=1</span><span class="dim">… 30 clues</span><span class="key">clues_end</span><span>R5C5=5</span><span class="dim">…</span><span class="ctl">push</span><span class="dim">guess …</span><span class="ctl">pop</span><span class="dim">…</span><span class="ctl">success</span>
+            </div>
+            <div class="chips-cap slide_step">We read the residual stream at <gold>[clues_end]</gold>: after all clues, before any move.</div>
+        </div>
+
+        <!-- the question -->
+        <div id="hypotheses" class="step" data-x="1000" data-y="0">
+            <div class="txt wide">
+                <div class="kicker"><span class="num">II</span>The question</div>
+                <h2>Cells or <em>substructures</em>?</h2>
+            </div>
+            <div class="hyp l">
+                <!--svg:hyp_cell-->
+<svg class="sgrid" width="204" height="204" viewBox="0 0 204 204">
+<rect x="69" y="91" width="22" height="22" fill="rgba(255,106,92,0.85)" />
+<line class="thick" x1="3" y1="3" x2="201" y2="3"/>
+<line class="thick" x1="3" y1="3" x2="3" y2="201"/>
+<line class="thin" x1="3" y1="25" x2="201" y2="25"/>
+<line class="thin" x1="25" y1="3" x2="25" y2="201"/>
+<line class="thin" x1="3" y1="47" x2="201" y2="47"/>
+<line class="thin" x1="47" y1="3" x2="47" y2="201"/>
+<line class="thick" x1="3" y1="69" x2="201" y2="69"/>
+<line class="thick" x1="69" y1="3" x2="69" y2="201"/>
+<line class="thin" x1="3" y1="91" x2="201" y2="91"/>
+<line class="thin" x1="91" y1="3" x2="91" y2="201"/>
+<line class="thin" x1="3" y1="113" x2="201" y2="113"/>
+<line class="thin" x1="113" y1="3" x2="113" y2="201"/>
+<line class="thick" x1="3" y1="135" x2="201" y2="135"/>
+<line class="thick" x1="135" y1="3" x2="135" y2="201"/>
+<line class="thin" x1="3" y1="157" x2="201" y2="157"/>
+<line class="thin" x1="157" y1="3" x2="157" y2="201"/>
+<line class="thin" x1="3" y1="179" x2="201" y2="179"/>
+<line class="thin" x1="179" y1="3" x2="179" y2="201"/>
+<line class="thick" x1="3" y1="201" x2="201" y2="201"/>
+<line class="thick" x1="201" y1="3" x2="201" y2="201"/>
+</svg>
+<!--/svg:hyp_cell-->
+                <b><coral>Cell world model</coral></b>
+                81 cells: <i>which digit is in cell $(r,c)$?</i>
+                <div class="tiny">the Othello picture</div>
+            </div>
+            <div class="hyp r slide_step">
+                <!--svg:hyp_sub-->
+<svg class="sgrid" width="204" height="204" viewBox="0 0 204 204">
+<rect x="3" y="91" width="198" height="22" fill="rgba(79,209,197,0.3)" />
+<rect x="69" y="3" width="22" height="198" fill="rgba(79,209,197,0.3)" />
+<rect x="69" y="69" width="66" height="66" fill="rgba(79,209,197,0.22)" />
+<line class="thick" x1="3" y1="3" x2="201" y2="3"/>
+<line class="thick" x1="3" y1="3" x2="3" y2="201"/>
+<line class="thin" x1="3" y1="25" x2="201" y2="25"/>
+<line class="thin" x1="25" y1="3" x2="25" y2="201"/>
+<line class="thin" x1="3" y1="47" x2="201" y2="47"/>
+<line class="thin" x1="47" y1="3" x2="47" y2="201"/>
+<line class="thick" x1="3" y1="69" x2="201" y2="69"/>
+<line class="thick" x1="69" y1="3" x2="69" y2="201"/>
+<line class="thin" x1="3" y1="91" x2="201" y2="91"/>
+<line class="thin" x1="91" y1="3" x2="91" y2="201"/>
+<line class="thin" x1="3" y1="113" x2="201" y2="113"/>
+<line class="thin" x1="113" y1="3" x2="113" y2="201"/>
+<line class="thick" x1="3" y1="135" x2="201" y2="135"/>
+<line class="thick" x1="135" y1="3" x2="135" y2="201"/>
+<line class="thin" x1="3" y1="157" x2="201" y2="157"/>
+<line class="thin" x1="157" y1="3" x2="157" y2="201"/>
+<line class="thin" x1="3" y1="179" x2="201" y2="179"/>
+<line class="thin" x1="179" y1="3" x2="179" y2="201"/>
+<line class="thick" x1="3" y1="201" x2="201" y2="201"/>
+<line class="thick" x1="201" y1="3" x2="201" y2="201"/>
+<rect x="69" y="91" width="22" height="22" fill="none" stroke="rgb(243,184,72)" stroke-width="2.5"/>
+</svg>
+<!--/svg:hyp_sub-->
+                <b><teal>Substructure world model</teal></b>
+                243 facts: <i>is digit $d$ in this row, column, box?</i>
+                <div class="tiny">the rules of Sudoku act on 27 substructures</div>
+            </div>
+            <div class="hyp-rule slide_step">$d$ is a candidate in $(r,c)$ &nbsp;$\iff$&nbsp; $d \notin \text{Row}_r \cup \text{Col}_c \cup \text{Box}_k$</div>
+        </div>
+
+        <!-- Step 1: probes -->
+        <div id="probes" class="step" data-x="2000" data-y="0">
+            <div class="txt wide">
+                <div class="kicker"><span class="num">II</span>Step 1 · Probing</div>
+                <h2>Linear <em>probes</em>, layer by layer</h2>
+            </div>
+            <div class="chart-box"><!--svg:probes-->
+<svg class="chart" width="540" height="340" viewBox="0 0 540 340">
+<line class="gridline" x1="62" y1="288.0" x2="424" y2="288.0"/>
+<text class="tick" x="52" y="292.0" text-anchor="end">0.0</text>
+<line class="gridline" x1="62" y1="235.8" x2="424" y2="235.8"/>
+<text class="tick" x="52" y="239.8" text-anchor="end">0.2</text>
+<line class="gridline" x1="62" y1="183.6" x2="424" y2="183.6"/>
+<text class="tick" x="52" y="187.6" text-anchor="end">0.4</text>
+<line class="gridline" x1="62" y1="131.4" x2="424" y2="131.4"/>
+<text class="tick" x="52" y="135.4" text-anchor="end">0.6</text>
+<line class="gridline" x1="62" y1="79.2" x2="424" y2="79.2"/>
+<text class="tick" x="52" y="83.2" text-anchor="end">0.8</text>
+<line class="gridline" x1="62" y1="27.0" x2="424" y2="27.0"/>
+<text class="tick" x="52" y="31.0" text-anchor="end">1.0</text>
+<text class="tick" x="62.0" y="310" text-anchor="middle">L1</text>
+<text class="tick" x="113.7" y="310" text-anchor="middle">L2</text>
+<text class="tick" x="165.4" y="310" text-anchor="middle">L3</text>
+<text class="tick" x="217.1" y="310" text-anchor="middle">L4</text>
+<text class="tick" x="268.9" y="310" text-anchor="middle">L5</text>
+<text class="tick" x="320.6" y="310" text-anchor="middle">L6</text>
+<text class="tick" x="372.3" y="310" text-anchor="middle">L7</text>
+<text class="tick" x="424.0" y="310" text-anchor="middle">L8</text>
+<line class="axis" x1="62" y1="288" x2="424" y2="288"/>
+<text class="axlabel" x="243.0" y="336" text-anchor="middle">layer</text>
+<text class="axlabel" transform="translate(14,151.0) rotate(-90)" text-anchor="middle">exact-match accuracy</text>
+<polyline class="series" points="62.0,152.3 113.7,154.9 165.4,121.0 217.1,79.2 268.9,76.6 320.6,79.2 372.3,81.8 424.0,87.1" style="stroke:var(--coral)"/>
+<circle cx="62.0" cy="152.3" r="4.5" style="fill:var(--coral)"/>
+<circle cx="113.7" cy="154.9" r="4.5" style="fill:var(--coral)"/>
+<circle cx="165.4" cy="121.0" r="4.5" style="fill:var(--coral)"/>
+<circle cx="217.1" cy="79.2" r="4.5" style="fill:var(--coral)"/>
+<circle cx="268.9" cy="76.6" r="4.5" style="fill:var(--coral)"/>
+<circle cx="320.6" cy="79.2" r="4.5" style="fill:var(--coral)"/>
+<circle cx="372.3" cy="81.8" r="4.5" style="fill:var(--coral)"/>
+<circle cx="424.0" cy="87.1" r="4.5" style="fill:var(--coral)"/>
+<text class="serieslabel" x="436.0" y="92.1" style="fill:var(--coral)">cell state</text>
+<polyline class="series" points="62.0,269.7 113.7,269.7 165.4,196.7 217.1,27.0 268.9,27.0 320.6,27.0 372.3,32.3 424.0,199.3" style="stroke:var(--gold)"/>
+<circle cx="62.0" cy="269.7" r="4.5" style="fill:var(--gold)"/>
+<circle cx="113.7" cy="269.7" r="4.5" style="fill:var(--gold)"/>
+<circle cx="165.4" cy="196.7" r="4.5" style="fill:var(--gold)"/>
+<circle cx="217.1" cy="27.0" r="4.5" style="fill:var(--gold)"/>
+<circle cx="268.9" cy="27.0" r="4.5" style="fill:var(--gold)"/>
+<circle cx="320.6" cy="27.0" r="4.5" style="fill:var(--gold)"/>
+<circle cx="372.3" cy="32.3" r="4.5" style="fill:var(--gold)"/>
+<circle cx="424.0" cy="199.3" r="4.5" style="fill:var(--gold)"/>
+<text class="serieslabel" x="436.0" y="204.3" style="fill:var(--gold)">candidates</text>
+<polyline class="series" points="62.0,196.7 113.7,195.4 165.4,94.9 217.1,27.0 268.9,27.0 320.6,27.0 372.3,27.0 424.0,36.2" style="stroke:var(--teal)"/>
+<circle cx="62.0" cy="196.7" r="4.5" style="fill:var(--teal)"/>
+<circle cx="113.7" cy="195.4" r="4.5" style="fill:var(--teal)"/>
+<circle cx="165.4" cy="94.9" r="4.5" style="fill:var(--teal)"/>
+<circle cx="217.1" cy="27.0" r="4.5" style="fill:var(--teal)"/>
+<circle cx="268.9" cy="27.0" r="4.5" style="fill:var(--teal)"/>
+<circle cx="320.6" cy="27.0" r="4.5" style="fill:var(--teal)"/>
+<circle cx="372.3" cy="27.0" r="4.5" style="fill:var(--teal)"/>
+<circle cx="424.0" cy="36.2" r="4.5" style="fill:var(--teal)"/>
+<text class="serieslabel" x="436.0" y="35.2" style="fill:var(--teal)">substructures</text>
+</svg>
+<!--/svg:probes--></div>
+            <div class="side-txt">
+                <p class="small">Logistic regression on the stream at [clues_end]. Exact match: <i>all</i> facts of a puzzle right.</p>
+                <div class="slide_step"><p class="small"><coral>Cell state</coral> plateaus at 0.8: no cell-by-cell board.</p></div>
+                <div class="slide_step"><p class="small"><teal>Substructures</teal> (243 facts) and <gold>candidates</gold> (729 facts) are <b>exact</b> from layer 4 on.</p></div>
+                <div class="slide_step"><p class="small">Candidates are a consequence of substructures. Which one is the primitive?</p></div>
+                <div class="more"><a href="#timing">when it forms</a></div>
+            </div>
+        </div>
+
+        <!-- Step 1: geometry -->
+        <div id="geometry" class="step" data-x="0" data-y="720">
+            <div class="txt wide">
+                <div class="kicker"><span class="num">II</span>Step 1 · Geometry</div>
+                <h2>Candidates are <em>sums</em> of substructures</h2>
+            </div>
+            <div class="heat-box">
+                <!--svg:cosine-->
+<svg class="sgrid heat" width="332" height="332" viewBox="0 0 332 332">
+<rect x="4" y="4" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="22.0" y="26.0">−.02</text>
+<rect x="40" y="4" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="58.0" y="26.0">−.02</text>
+<rect x="76" y="4" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="94.0" y="26.0">−.02</text>
+<rect x="112" y="4" width="36" height="36" fill="rgba(243,184,72,0.36)" />
+<text class="mid" x="130.0" y="26.0">.31</text>
+<rect x="148" y="4" width="36" height="36" fill="rgba(243,184,72,0.08)" />
+<text class="lo" x="166.0" y="26.0">.05</text>
+<rect x="184" y="4" width="36" height="36" fill="rgba(243,184,72,0.07)" />
+<text class="lo" x="202.0" y="26.0">.04</text>
+<rect x="220" y="4" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="238.0" y="26.0">−.01</text>
+<rect x="256" y="4" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="274.0" y="26.0">−.01</text>
+<rect x="292" y="4" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="310.0" y="26.0">−.01</text>
+<rect x="4" y="40" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="22.0" y="62.0">−.01</text>
+<rect x="40" y="40" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="58.0" y="62.0">−.01</text>
+<rect x="76" y="40" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="94.0" y="62.0">−.02</text>
+<rect x="112" y="40" width="36" height="36" fill="rgba(243,184,72,0.38)" />
+<text class="mid" x="130.0" y="62.0">.33</text>
+<rect x="148" y="40" width="36" height="36" fill="rgba(243,184,72,0.10)" />
+<text class="lo" x="166.0" y="62.0">.06</text>
+<rect x="184" y="40" width="36" height="36" fill="rgba(243,184,72,0.10)" />
+<text class="lo" x="202.0" y="62.0">.06</text>
+<rect x="220" y="40" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="238.0" y="62.0">−.02</text>
+<rect x="256" y="40" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="274.0" y="62.0">.00</text>
+<rect x="292" y="40" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="310.0" y="62.0">.00</text>
+<rect x="4" y="76" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="22.0" y="98.0">−.02</text>
+<rect x="40" y="76" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="58.0" y="98.0">−.03</text>
+<rect x="76" y="76" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="94.0" y="98.0">−.03</text>
+<rect x="112" y="76" width="36" height="36" fill="rgba(243,184,72,0.38)" />
+<text class="mid" x="130.0" y="98.0">.33</text>
+<rect x="148" y="76" width="36" height="36" fill="rgba(243,184,72,0.08)" />
+<text class="lo" x="166.0" y="98.0">.05</text>
+<rect x="184" y="76" width="36" height="36" fill="rgba(243,184,72,0.07)" />
+<text class="lo" x="202.0" y="98.0">.04</text>
+<rect x="220" y="76" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="238.0" y="98.0">−.02</text>
+<rect x="256" y="76" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="274.0" y="98.0">−.02</text>
+<rect x="292" y="76" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="310.0" y="98.0">−.02</text>
+<rect x="4" y="112" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="22.0" y="134.0">−.01</text>
+<rect x="40" y="112" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="58.0" y="134.0">−.01</text>
+<rect x="76" y="112" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="94.0" y="134.0">−.00</text>
+<rect x="112" y="112" width="36" height="36" fill="rgba(243,184,72,0.38)" />
+<text class="mid" x="130.0" y="134.0">.33</text>
+<rect x="148" y="112" width="36" height="36" fill="rgba(243,184,72,0.12)" />
+<text class="lo" x="166.0" y="134.0">.08</text>
+<rect x="184" y="112" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="202.0" y="134.0">.07</text>
+<rect x="220" y="112" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="238.0" y="134.0">−.00</text>
+<rect x="256" y="112" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="274.0" y="134.0">−.01</text>
+<rect x="292" y="112" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="310.0" y="134.0">−.00</text>
+<rect x="4" y="148" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="22.0" y="170.0">−.01</text>
+<rect x="40" y="148" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="58.0" y="170.0">−.02</text>
+<rect x="76" y="148" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="94.0" y="170.0">−.01</text>
+<rect x="112" y="148" width="36" height="36" fill="rgba(243,184,72,0.39)" />
+<text class="mid" x="130.0" y="170.0">.34</text>
+<rect x="148" y="148" width="36" height="36" fill="rgba(243,184,72,0.12)" />
+<text class="lo" x="166.0" y="170.0">.08</text>
+<rect x="184" y="148" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="202.0" y="170.0">.07</text>
+<rect x="220" y="148" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="238.0" y="170.0">−.01</text>
+<rect x="256" y="148" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="274.0" y="170.0">−.01</text>
+<rect x="292" y="148" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="310.0" y="170.0">−.02</text>
+<rect x="4" y="184" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="22.0" y="206.0">−.02</text>
+<rect x="40" y="184" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="58.0" y="206.0">−.01</text>
+<rect x="76" y="184" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="94.0" y="206.0">−.02</text>
+<rect x="112" y="184" width="36" height="36" fill="rgba(243,184,72,0.38)" />
+<text class="mid" x="130.0" y="206.0">.33</text>
+<rect x="148" y="184" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="166.0" y="206.0">.07</text>
+<rect x="184" y="184" width="36" height="36" fill="rgba(243,184,72,0.10)" />
+<text class="lo" x="202.0" y="206.0">.06</text>
+<rect x="220" y="184" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="238.0" y="206.0">−.01</text>
+<rect x="256" y="184" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="274.0" y="206.0">−.02</text>
+<rect x="292" y="184" width="36" height="36" fill="rgba(243,184,72,0.00)" />
+<text class="lo" x="310.0" y="206.0">−.02</text>
+<rect x="4" y="220" width="36" height="36" fill="rgba(243,184,72,0.37)" />
+<text class="mid" x="22.0" y="242.0">.32</text>
+<rect x="40" y="220" width="36" height="36" fill="rgba(243,184,72,0.38)" />
+<text class="mid" x="58.0" y="242.0">.33</text>
+<rect x="76" y="220" width="36" height="36" fill="rgba(243,184,72,0.39)" />
+<text class="mid" x="94.0" y="242.0">.34</text>
+<rect x="112" y="220" width="36" height="36" fill="rgba(243,184,72,0.92)" />
+<text class="hi" x="130.0" y="242.0">1</text>
+<rect x="148" y="220" width="36" height="36" fill="rgba(243,184,72,0.64)" />
+<text class="hi" x="166.0" y="242.0">.64</text>
+<rect x="184" y="220" width="36" height="36" fill="rgba(243,184,72,0.62)" />
+<text class="hi" x="202.0" y="242.0">.61</text>
+<rect x="220" y="220" width="36" height="36" fill="rgba(243,184,72,0.38)" />
+<text class="mid" x="238.0" y="242.0">.33</text>
+<rect x="256" y="220" width="36" height="36" fill="rgba(243,184,72,0.37)" />
+<text class="mid" x="274.0" y="242.0">.32</text>
+<rect x="292" y="220" width="36" height="36" fill="rgba(243,184,72,0.38)" />
+<text class="mid" x="310.0" y="242.0">.33</text>
+<rect x="4" y="256" width="36" height="36" fill="rgba(243,184,72,0.10)" />
+<text class="lo" x="22.0" y="278.0">.06</text>
+<rect x="40" y="256" width="36" height="36" fill="rgba(243,184,72,0.10)" />
+<text class="lo" x="58.0" y="278.0">.06</text>
+<rect x="76" y="256" width="36" height="36" fill="rgba(243,184,72,0.10)" />
+<text class="lo" x="94.0" y="278.0">.06</text>
+<rect x="112" y="256" width="36" height="36" fill="rgba(243,184,72,0.67)" />
+<text class="hi" x="130.0" y="278.0">.67</text>
+<rect x="148" y="256" width="36" height="36" fill="rgba(243,184,72,0.40)" />
+<text class="mid" x="166.0" y="278.0">.35</text>
+<rect x="184" y="256" width="36" height="36" fill="rgba(243,184,72,0.35)" />
+<text class="mid" x="202.0" y="278.0">.30</text>
+<rect x="220" y="256" width="36" height="36" fill="rgba(243,184,72,0.10)" />
+<text class="lo" x="238.0" y="278.0">.06</text>
+<rect x="256" y="256" width="36" height="36" fill="rgba(243,184,72,0.10)" />
+<text class="lo" x="274.0" y="278.0">.06</text>
+<rect x="292" y="256" width="36" height="36" fill="rgba(243,184,72,0.12)" />
+<text class="lo" x="310.0" y="278.0">.08</text>
+<rect x="4" y="292" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="22.0" y="314.0">.07</text>
+<rect x="40" y="292" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="58.0" y="314.0">.07</text>
+<rect x="76" y="292" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="94.0" y="314.0">.07</text>
+<rect x="112" y="292" width="36" height="36" fill="rgba(243,184,72,0.67)" />
+<text class="hi" x="130.0" y="314.0">.67</text>
+<rect x="148" y="292" width="36" height="36" fill="rgba(243,184,72,0.39)" />
+<text class="mid" x="166.0" y="314.0">.34</text>
+<rect x="184" y="292" width="36" height="36" fill="rgba(243,184,72,0.36)" />
+<text class="mid" x="202.0" y="314.0">.31</text>
+<rect x="220" y="292" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="238.0" y="314.0">.07</text>
+<rect x="256" y="292" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="274.0" y="314.0">.07</text>
+<rect x="292" y="292" width="36" height="36" fill="rgba(243,184,72,0.11)" />
+<text class="lo" x="310.0" y="314.0">.07</text>
+<line class="thick" x1="4" y1="4" x2="328" y2="4"/>
+<line class="thick" x1="4" y1="4" x2="4" y2="328"/>
+<line class="thin" x1="4" y1="40" x2="328" y2="40"/>
+<line class="thin" x1="40" y1="4" x2="40" y2="328"/>
+<line class="thin" x1="4" y1="76" x2="328" y2="76"/>
+<line class="thin" x1="76" y1="4" x2="76" y2="328"/>
+<line class="thick" x1="4" y1="112" x2="328" y2="112"/>
+<line class="thick" x1="112" y1="4" x2="112" y2="328"/>
+<line class="thin" x1="4" y1="148" x2="328" y2="148"/>
+<line class="thin" x1="148" y1="4" x2="148" y2="328"/>
+<line class="thin" x1="4" y1="184" x2="328" y2="184"/>
+<line class="thin" x1="184" y1="4" x2="184" y2="328"/>
+<line class="thick" x1="4" y1="220" x2="328" y2="220"/>
+<line class="thick" x1="220" y1="4" x2="220" y2="328"/>
+<line class="thin" x1="4" y1="256" x2="328" y2="256"/>
+<line class="thin" x1="256" y1="4" x2="256" y2="328"/>
+<line class="thin" x1="4" y1="292" x2="328" y2="292"/>
+<line class="thin" x1="292" y1="4" x2="292" y2="328"/>
+<line class="thick" x1="4" y1="328" x2="328" y2="328"/>
+<line class="thick" x1="328" y1="4" x2="328" y2="328"/>
+<rect x="112" y="220" width="36" height="36" fill="none" stroke="var(--text)" stroke-width="3"/>
+</svg>
+<!--/svg:cosine-->
+                <div class="tiny">Cosine between the probe “3 is a candidate in <gold>R7C4</gold>” and the probe “3 is a candidate in $(r,c)$”, layer 6.</div>
+            </div>
+            <div class="side-txt">
+                <table class="cos">
+                    <tr><th>cells sharing</th><th>cosine</th></tr>
+                    <tr><td>nothing</td><td>≈ 0</td></tr>
+                    <tr><td>one substructure</td><td>≈ 0.33</td></tr>
+                    <tr><td>two substructures</td><td>≈ 0.65</td></tr>
+                </table>
+                <div class="slide_step"><p class="small">Exactly $k/3$: each candidate direction is the sum of its <teal>row</teal>, <teal>column</teal> and <teal>box</teal> directions.</p></div>
+                <div class="slide_step"><p class="small">The world model follows the <gold>rules</gold> of the domain, not its surface.</p></div>
+                <div class="more"><a href="#math">why $k/3$</a></div>
+            </div>
+        </div>
+
+        <!-- Step 2: patching -->
+        <div id="patching" class="step" data-x="1000" data-y="720">
+            <div class="txt wide">
+                <div class="kicker"><span class="num">II</span>Step 2 · Causal test</div>
+                <h2>Edit the world model, <em>change the move</em></h2>
+            </div>
+            <div class="side-txt left">
+                <p class="small">The model is about to play $\text{R}r\text{C}c{=}d$. We overwrite the three directions <span style="white-space:nowrap">“$d \in \text{Row}_r, \text{Col}_c, \text{Box}_k$”</span> with their values <i>after</i> the move.</p>
+                <div class="slide_step"><p class="small">The logit of the move drops by up to <gold>24.8</gold>, more than its clean value. Top-1 changes in <gold>99%</gold> of cases.</p></div>
+                <div class="slide_step"><p class="small">The new top-1 is still a <teal>legal</teal> move in 60–76% of cases: the model reads the board from these directions.</p></div>
+            </div>
+            <div class="chart-box right"><!--svg:patching-->
+<svg class="chart" width="480" height="330" viewBox="0 0 480 330">
+<line class="gridline" x1="56" y1="278.0" x2="456" y2="278.0"/>
+<text class="tick" x="46" y="282.0" text-anchor="end">0</text>
+<line class="gridline" x1="56" y1="229.1" x2="456" y2="229.1"/>
+<text class="tick" x="46" y="233.1" text-anchor="end">5</text>
+<line class="gridline" x1="56" y1="180.2" x2="456" y2="180.2"/>
+<text class="tick" x="46" y="184.2" text-anchor="end">10</text>
+<line class="gridline" x1="56" y1="131.3" x2="456" y2="131.3"/>
+<text class="tick" x="46" y="135.3" text-anchor="end">15</text>
+<line class="gridline" x1="56" y1="82.4" x2="456" y2="82.4"/>
+<text class="tick" x="46" y="86.4" text-anchor="end">20</text>
+<line class="gridline" x1="56" y1="33.6" x2="456" y2="33.6"/>
+<text class="tick" x="46" y="37.6" text-anchor="end">25</text>
+<text class="tick" x="56.0" y="300" text-anchor="middle">L1</text>
+<text class="tick" x="113.1" y="300" text-anchor="middle">L2</text>
+<text class="tick" x="170.3" y="300" text-anchor="middle">L3</text>
+<text class="tick" x="227.4" y="300" text-anchor="middle">L4</text>
+<text class="tick" x="284.6" y="300" text-anchor="middle">L5</text>
+<text class="tick" x="341.7" y="300" text-anchor="middle">L6</text>
+<text class="tick" x="398.9" y="300" text-anchor="middle">L7</text>
+<text class="tick" x="456.0" y="300" text-anchor="middle">L8</text>
+<line class="axis" x1="56" y1="278" x2="456" y2="278"/>
+<text class="axlabel" x="256.0" y="326" text-anchor="middle">patched layer</text>
+<text class="axlabel" transform="translate(14,146.0) rotate(-90)" text-anchor="middle">logit drop of the move</text>
+<line class="clean" x1="56.0" y1="113.7" x2="456.0" y2="113.7"/>
+<text class="cleanlabel" x="456.0" y="133.7" text-anchor="end">clean logit of the move (mean)</text>
+<polyline class="series" points="56.0,141.1 113.1,192.9 170.3,131.3 227.4,46.3 284.6,35.5 341.7,61.9 398.9,64.8 456.0,90.3" style="stroke:var(--teal)"/>
+<circle cx="56.0" cy="141.1" r="4.5" style="fill:var(--teal)"/>
+<circle cx="113.1" cy="192.9" r="4.5" style="fill:var(--teal)"/>
+<circle cx="170.3" cy="131.3" r="4.5" style="fill:var(--teal)"/>
+<circle cx="227.4" cy="46.3" r="4.5" style="fill:var(--teal)"/>
+<circle cx="284.6" cy="35.5" r="4.5" style="fill:var(--teal)"/>
+<circle cx="341.7" cy="61.9" r="4.5" style="fill:var(--teal)"/>
+<circle cx="398.9" cy="64.8" r="4.5" style="fill:var(--teal)"/>
+<circle cx="456.0" cy="90.3" r="4.5" style="fill:var(--teal)"/>
+</svg>
+<!--/svg:patching--></div>
+        </div>
+
+        <!-- Step 3: attention heads -->
+        <div id="heads" class="step" data-x="2000" data-y="720">
+            <div class="txt wide">
+                <div class="kicker"><span class="num">II</span>Step 3 · Attention</div>
+                <h2>Heads are <em>constraint checkers</em></h2>
+                <p class="small">In layers 4 to 6, most heads attend to one substructure. Head L4H6 looks at columns 4 to 6.</p>
+            </div>
+            <div class="fig-heads">
+                <img class="inv" src="img/fig/dark/head_circuit_L4H6_cols4.png" alt="Head L4H6: attention, and direct logit attribution when a digit is present in or absent from column 4" />
+            </div>
+            <div class="heads-cap">
+                <div class="slide_step">Digit present in column 4: the head <coral>suppresses</coral> it in the whole column. Absent: it <teal>promotes</teal> it.</div>
+                <div class="slide_step">Ablating it makes illegal moves likelier, only in <i>its own</i> substructure: <gold>+1.43</gold> logits vs −0.17 elsewhere.</div>
+            </div>
+        </div>
+
+        <!-- Step 4: the decision -->
+        <div id="decision" class="step" data-x="0" data-y="1440">
+            <img class="art" src="img/sudoku.webp" alt="" />
+            <div class="txt">
+                <div class="kicker"><span class="num">II</span>Step 4 · Decision</div>
+                <h2>Who <em>commits</em>?</h2>
+                <p class="small">Logit lens before the last layer: for 98.8% of naked singles, the forced digit already ranks first in its cell.</p>
+                <div class="slide_step"><p class="small">The last MLP decides <i>which cell</i> to fill: <gold>91 neurons</gold>, each one firing exactly when <i>its</i> cell is a naked single.</p></div>
+                <div class="slide_step"><p class="small">Let us zoom into one cell, R5C4.</p></div>
+            </div>
+        </div>
+
+        <!-- a tiny slide sitting exactly on the highlighted cell (R5C4): the camera dives into it -->
+        <div id="cell" class="step" data-x="129" data-y="1440" data-scale="0.111" data-duration="1400">
+            <img class="art" src="img/cell_zoom.webp" alt="" />
+            <div class="side l">R5C4 has<br/>its own neuron:<br/><gold>n1315</gold>.</div>
+            <div class="side r">It fires when one candidate is left, here the <gold>5</gold>, and raises all 9 digits of the cell.
+                <div class="tiny" style="margin-top:12px">The ranking from the middle layers picks the 5.</div></div>
+        </div>
+
+        <div id="neuron" class="step" data-x="1000" data-y="1440">
+            <div class="txt wide">
+                <div class="kicker"><span class="num">II</span>Step 4 · Decision</div>
+                <h2><em>Monosemantic</em> neurons</h2>
+            </div>
+            <div class="fig-neuron">
+                <img class="inv" src="img/fig/dark/neuron_1315_cell_39_boxplot.png" alt="Activation of neuron 1315 against the number of candidates of its cell" />
+            </div>
+            <div class="neuron-txt">
+                <p class="small">Neuron 1315 fires only when its cell, R5C4, has one candidate left. There are 91 such neurons in the last MLP, out of 3,456.</p>
+                <div class="slide_step"><p class="small">From the weights alone: the 9 largest logit effects of each neuron are the 9 digits of its cell (<gold>+3.0</gold> vs −0.03).</p></div>
+                <div class="slide_step"><p class="small">Ablating it on a board with two naked singles: its move loses <gold>11.4</gold> logits, the other one gains.</p></div>
+            </div>
+        </div>
+
+        <!-- summary of the circuit -->
+        <div id="algorithm" class="step" data-x="2000" data-y="1440">
+            <div class="txt wide">
+                <div class="kicker"><span class="num">II</span>Summary</div>
+                <h2>The full <em>algorithm</em></h2>
+            </div>
+            <div class="stages">
+                <div class="stage"><div class="lay">L1–L3</div><b>Collect</b>Attention gathers the clue tokens into the stream.</div>
+                <div class="arrow">→</div>
+                <div class="stage slide_step"><div class="lay">L4</div><b><teal>World model</teal></b>243 substructure facts, linear and exact, in a phase transition.</div>
+                <div class="arrow slide_step">→</div>
+                <div class="stage slide_step"><div class="lay">L4–L6</div><b><teal>Check</teal></b>One head per substructure suppresses the digits it contains.</div>
+                <div class="arrow slide_step">→</div>
+                <div class="stage slide_step"><div class="lay">L8</div><b><gold>Commit</gold></b>A neuron per cell detects a naked single and raises it.</div>
+            </div>
+            <p class="small algo-foot slide_step">Sparse, monosemantic, and readable end to end, from probes, geometry, patching and ablations.</p>
+        </div>
+    </div>
+
+    <!-- =============================== CLOSING =============================== -->
+    <div id="finale" class="step" data-x="1000" data-y="1700" data-scale="1.4">
+        <img class="art" src="img/finale.webp" alt="" />
+        <div class="txt">
+            <h2>Thank <em>you</em></h2>
+            <div class="take">The geometry of a world model follows the <gold>rules</gold> of the domain, not its surface.</div>
+            <div class="take">The decision circuit is sparse and monosemantic: 91 neurons, one job each.</div>
+            <div class="take">Probe, check the geometry, patch, decompose, ablate: nothing here is specific to Sudoku. Next: the <gold>Assistant</gold>.</div>
+        </div>
+        <div class="refs-link"><a href="#references">References</a> &nbsp; <a href="#limits">Open questions</a> &nbsp;<span class="muted">arXiv:2605.18847</span></div>
+    </div>
+
+    <!-- =============================== BACKUP =============================== -->
+    <div id="limits" class="step" data-fixed="1" data-duration="0" data-x="2400" data-y="2400">
+        <div class="txt wide">
+            <div class="kicker">Backup</div>
+            <h2>Open <em>questions</em></h2>
+            <ul class="bul">
+                <li>One architecture, one task. Do smaller or larger models build the same geometry? Models trained without backtracking?</li>
+                <li>The QK side is incomplete: we know <i>what</i> the heads write, less <i>why</i> they attend where they do.</li>
+                <li><i>When</i> during training does the substructure geometry appear: gradually, or in a grokking-like transition?</li>
+                <li>Are there <i>hidden-single</i> detectors, as there are naked-single neurons?</li>
+            </ul>
+            <p class="tiny" style="margin-top:14px"><a href="#finale">Back</a></p>
+        </div>
+    </div>
+
+    <div id="references" class="step" data-fixed="1" data-duration="0" data-x="3400" data-y="2400">
+        <div class="txt wide">
+            <div class="kicker">Backup</div>
+            <h2>References</h2>
+            <ul class="refs">
+                <li>Kniazev, Fijalkow. <span>Transformers linearly represent highly structured world models.</span> NeurIPS 2026. arXiv:2605.18847.</li>
+                <li>Betley et al. <span>Emergent misalignment: narrow finetuning can produce broadly misaligned LLMs.</span> 2025.</li>
+                <li>Wang et al. <span>Persona features control emergent misalignment.</span> 2025.</li>
+                <li>Marks, Lindsey, Olah. <span>The persona selection model.</span> 2026.</li>
+                <li>Lu, Gallagher, Michala, Fish, Lindsey. <span>The Assistant Axis: situating and stabilizing the default persona of language models.</span> 2026.</li>
+                <li>Li, Hopkins, Bau, Viégas, Pfister, Wattenberg. <span>Emergent world representations.</span> ICLR 2023.</li>
+                <li>Nanda, Lee, Wattenberg. <span>Emergent linear representations in world models of self-supervised sequence models.</span> 2023.</li>
+                <li>Karvonen. <span>Emergent world models and latent variable estimation in chess-playing language models.</span> 2024.</li>
+                <li>Elhage et al. <span>A mathematical framework for transformer circuits.</span> 2021.</li>
+                <li>nostalgebraist. <span>Interpreting GPT: the logit lens.</span> 2020.</li>
+            </ul>
+            <p class="tiny" style="margin-top:10px"><a href="#finale">Back</a></p>
+        </div>
+    </div>
+
+    <div id="timing" class="step" data-fixed="1" data-duration="0" data-x="4400" data-y="2400">
+        <div class="txt wide">
+            <div class="kicker">Backup</div>
+            <h2>When does the world model <em>form</em>?</h2>
+        </div>
+        <div class="fig-pair">
+            <div><img class="inv" src="img/fig/dark/structure_probe_layer_transfer_em.png" alt="Substructure probes trained at layer i, evaluated at layer j" />
+                <p class="tiny">Probes trained at layer $i$, tested at layer $j$. L1–L3 transfer to nothing, L4–L7 to each other: a <gold>phase transition</gold> at L4.</p></div>
+            <div><img class="inv" src="img/fig/dark/structure_probe_transfer_auc.png" alt="AUC of frozen substructure probes along the solving trace" />
+                <p class="tiny">Probes trained at [clues_end], frozen, then evaluated along the solving trace: the same directions encode the board <gold>throughout the solve</gold>.</p></div>
+        </div>
+        <p class="tiny back"><a href="#probes">Back</a></p>
+    </div>
+
+    <div id="math" class="step" data-fixed="1" data-duration="0" data-x="5400" data-y="2400">
+        <div class="txt wide">
+            <div class="kicker">Backup</div>
+            <h2>Why $k/3$?</h2>
+            <p class="small">Write $z_S \in \{0,1\}$ for “$d$ is present in substructure $S$”, read along a unit direction $s_{S,d}$. Then</p>
+            <p class="small center">$d$ is a candidate in $(r,c)$ $\iff$ $z_{\text{Row}_r} + z_{\text{Col}_c} + z_{\text{Box}_k} \lt \tfrac12$,</p>
+            <p class="small">a linear threshold function, read by the probe $w_{(r,c),d} \propto -(s_{\text{Row}_r,d} + s_{\text{Col}_c,d} + s_{\text{Box}_k,d})$.</p>
+            <p class="small">With orthonormal $s_{S,d}$, two cells sharing $k$ substructures have</p>
+            <p class="small center">$\cos(w_{(r,c),d}, w_{(r',c'),d}) = k/3, \qquad k \in \{0,1,2\}$.</p>
+            <p class="small">So the 729 candidate probes live in the span of 243 directions, which fit in $d_{\text{model}} = 576$ without superposition. Cell contents are <i>not</i> a threshold function of these facts: hence the 0.8 plateau.</p>
+            <p class="tiny"><a href="#geometry">Back</a></p>
+        </div>
+    </div>
+
+    <!-- must be the LAST slide: the whole poster -->
+    <div id="overview" class="step" data-duration="0" data-x="2700" data-y="432" data-scale="7.8"></div>
+</div>
+
+<div id="backup-links">
+    <a href="#references">References</a>
+    <a href="#limits">Open questions</a>
+    <a href="#timing">When it forms</a>
+    <a href="#math">Why k/3</a>
+</div>
+
+<script src="js/flides.js"></script>
+<script>flides().init();</script>
+
+<script>
+MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']] } };
+</script>
+<script id="MathJax-script" src="js/mathjax/tex-svg.js"></script>
+</body>
+</html>
