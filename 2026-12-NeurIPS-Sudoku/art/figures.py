@@ -167,6 +167,118 @@ FIGURES = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Explainer diagrams for a general audience (slides "inside" and "look")
+# ---------------------------------------------------------------------------
+
+def strip(x, y, vals, cw=8, ch=12, extra=""):
+    """A list of numbers drawn as a row of cells: gold for positive, teal for negative."""
+    out = []
+    for i, v in enumerate(vals):
+        rgb = GOLD if v >= 0 else TEAL
+        out.append(rect(x + i * cw, y, cw - 1, ch, rgb, f"{0.18 + 0.8 * min(abs(v), 1):.2f}"))
+    if extra:
+        out.append(f'<rect x="{x - 2}" y="{y - 2}" width="{len(vals) * cw + 3}" height="{ch + 4}" fill="none" {extra}/>')
+    return out
+
+
+def rand_vals(rng, n):
+    return [rng.uniform(-1, 1) for _ in range(n)]
+
+
+def inside():
+    import random
+    rng = random.Random(7)
+    W, H = 470, 540
+    cols = [55, 145, 235, 325]
+    tokens = ["The", "cat", "sat", "on"]
+    bands = [400, 280, 160]           # centres of the three layer bands
+    levels = [458, 338, 218, 98]      # where the activations are drawn
+    out = [f'<svg class="diagram" width="{W}" height="{H}" viewBox="0 0 {W} {H}">']
+    # layer bands
+    for k, yc in enumerate(bands):
+        out.append(f'<rect class="band" x="8" y="{yc - 34}" width="366" height="68" rx="10"/>')
+        name = ["layer 1", "layer 2", "layer 32"][k]
+        out.append(f'<text class="bandlabel" x="16" y="{yc - 20}">{name}</text>')
+        # attention: information flows from earlier tokens to later ones
+        for i, j in [(0, 3), (1, 3), (2, 3), (0, 1), (1, 2), (0, 2)]:
+            x0, x1 = cols[i], cols[j]
+            h = 10 + 5 * (j - i)
+            out.append(f'<path class="attn" d="M{x0},{yc + 14} Q{(x0 + x1) / 2},{yc + 14 - h * 2} {x1},{yc + 14}"/>')
+    out.append(f'<text class="bandlabel dots" x="191" y="{(bands[1] + bands[2]) / 2 + 6}">⋮</text>')
+    # the streams, the tokens, the activations
+    for c, tok in zip(cols, tokens):
+        out.append(f'<line class="stream" x1="{c}" y1="476" x2="{c}" y2="{levels[-1] + 6}"/>')
+        out.append(f'<rect class="tok" x="{c - 32}" y="488" width="64" height="34" rx="8"/>')
+        out.append(f'<text class="toktext" x="{c}" y="511">{tok}</text>')
+        for y in levels:
+            out += strip(c - 28, y - 6, rand_vals(rng, 7))
+    # label one list of numbers
+    out.append(f'<text class="actlabel" x="{cols[-1] + 38}" y="{levels[1] + 4}">← activations</text>')
+    # output scores above the last token
+    out.append(f'<line class="stream" x1="{cols[-1]}" y1="{levels[-1] - 8}" x2="{cols[-1]}" y2="62"/>')
+    out.append(f'<text class="bandlabel" x="{cols[-1] + 14}" y="16">next token?</text>')
+    for k, (word, pr) in enumerate([("the", 0.62), ("a", 0.21), ("my", 0.08)]):
+        y = 26 + k * 17
+        out.append(f'<text class="outword" x="{cols[-1] + 48}" y="{y + 11}" text-anchor="end">{word}</text>')
+        out.append(rect(cols[-1] + 54, y + 1, int(110 * pr), 12, GOLD, 0.85))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def icon_record():
+    import random
+    rng = random.Random(3)
+    out = ['<svg class="diagram icon" width="230" height="120" viewBox="0 0 230 120">']
+    for k, label in enumerate(["input 1", "input 2", "input 3", "input 4", "…"]):
+        y = 8 + k * 22
+        out.append(f'<text class="bandlabel" x="4" y="{y + 11}">{label}</text>')
+        if label != "…":
+            out += strip(62, y, rand_vals(rng, 16), cw=10, ch=14)
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def icon_read():
+    import random
+    rng = random.Random(5)
+    out = ['<svg class="diagram icon" width="230" height="120" viewBox="0 0 230 120">']
+    for _ in range(26):
+        x, y = rng.gauss(70, 18), rng.gauss(40, 14)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" style="fill:var(--gold)"/>')
+        x, y = rng.gauss(160, 18), rng.gauss(82, 14)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" style="fill:var(--teal)"/>')
+    out.append('<line class="sep" x1="60" y1="116" x2="175" y2="4"/>')
+    out.append('<text class="bandlabel" x="12" y="114">false</text><text class="bandlabel" x="196" y="16">true</text>')
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def icon_edit():
+    import random
+    rng = random.Random(11)
+    vals = rand_vals(rng, 12)
+    out = ['<svg class="diagram icon" width="230" height="120" viewBox="0 0 230 120">']
+    out.append('<text class="bandlabel" x="4" y="14">The Eiffel Tower is in</text>')
+    out += strip(4, 26, vals, cw=10, ch=14)
+    out.append('<text class="outword" x="136" y="38">→ Paris</text>')
+    edited = list(vals)
+    out += strip(4, 76, edited, cw=10, ch=14)
+    out.append(f'<rect x="54" y="74" width="11" height="18" fill="var(--coral)" stroke="var(--text)" stroke-width="1.2"/>')
+    out.append('<path class="edit" d="M59,48 L59,68"/><path class="edit" d="M54,62 L59,69 L64,62"/>')
+    out.append('<text class="outword coral" x="136" y="88">→ Rome</text>')
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+FIGURES.update({
+    "inside": inside,
+    "icon_record": icon_record,
+    "icon_read": icon_read,
+    "icon_edit": icon_edit,
+})
+
+
 def main():
     html = HTML.read_text()
     for name, make in FIGURES.items():

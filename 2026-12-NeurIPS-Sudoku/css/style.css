@@ -404,7 +404,7 @@ body.flides-on-overview #backup-links {
 #backdrop {
     position: absolute;
     left: -2500px;
-    top: -2768px;
+    top: -2696px;
     width: 10400px;
     height: 6400px;
     max-width: none;
@@ -457,12 +457,13 @@ body.flides-on-overview #backup-links {
 
 /* motivation: text on the left of the artwork */
 #em .txt, #personas .txt, #directions .txt { width: 352px; }
+#directions .small { margin-bottom: 10px; }
 #em .txt { top: 44px; }
 #axis .txt { width: 480px; top: 40px; }
 
 /* games: title on top, captions under the two pieces */
 #games .txt { width: 790px; top: 40px; }
-#games h2 { margin-bottom: 0; }
+#games h2 { margin-bottom: 14px; }
 #games .cap { position: absolute; top: 436px; width: 330px; font-size: 18px; line-height: 1.42; }
 #games .cap b { font-weight: normal; color: var(--gold); font-size: 21px; }
 #games .cap.l { left: 66px; }
@@ -593,6 +594,42 @@ ul.bul li::before { content: "◆"; position: absolute; left: 0; top: 2px; font-
 .fig-pair img { width: 100%; max-height: 300px; object-fit: contain; }
 .fig-pair .tiny { margin-top: 10px; }
 #timing .back { position: absolute; left: 56px; bottom: 34px; }
+
+
+/* explainer diagrams for a general audience (art/figures.py) */
+.diagram text { font-family: var(--sans); text-shadow: none; }
+.diagram .band { fill: rgba(255,255,255,.035); stroke: rgba(163,170,192,.22); stroke-width: 1; }
+.diagram .bandlabel { font-size: 12px; fill: var(--muted); letter-spacing: .04em; }
+.diagram .bandlabel.dots { font-size: 22px; }
+.diagram .attn { fill: none; stroke: var(--teal); stroke-width: 1.4; opacity: .55; }
+.diagram .stream { stroke: rgba(163,170,192,.35); stroke-width: 2; }
+.diagram .tok { fill: rgba(11,15,29,.8); stroke: rgba(163,170,192,.6); }
+.diagram .toktext { font-family: var(--serif); font-size: 18px; fill: var(--text); text-anchor: middle; }
+.diagram .actlabel { font-family: var(--serif); font-style: italic; font-size: 16px; fill: var(--gold); }
+.diagram .outword { font-family: var(--serif); font-size: 15px; fill: var(--text); }
+.diagram .outword.coral { fill: var(--coral); }
+.diagram .sep { stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 6 5; }
+.diagram .edit { fill: none; stroke: var(--coral); stroke-width: 2; }
+
+/* inside */
+#inside .txt { width: 360px; top: 44px; }
+#inside h2 { margin-bottom: 16px; }
+#inside .small { margin-bottom: 10px; }
+.inside-fig { position: absolute; left: 418px; top: 44px; }
+
+/* look */
+.cards { position: absolute; left: 40px; right: 40px; top: 178px; display: flex; gap: 18px; }
+.cards .card {
+    flex: 1; padding: 16px 16px 18px; border-radius: 12px;
+    border: 1px solid rgba(163,170,192,.35); background: rgba(11,15,29,.6);
+    font-size: 17px; line-height: 1.42;
+}
+.cards .card svg { display: block; margin: 0 auto 12px; }
+.cards .card b { display: block; font-weight: normal; font-size: 24px; margin-bottom: 6px; }
+.look-foot { position: absolute; left: 56px; right: 56px; top: 540px; text-align: center; font-style: italic; }
+
+/* games: one line under the title */
+.games-lead { margin-top: -10px; }
 
 /* Phone navigation toolbar (added by the engine on touch screens): dark,
    to match the deck. The engine sets inline styles, hence !important. */
