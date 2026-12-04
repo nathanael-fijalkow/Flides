@@ -1,0 +1,482 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1024" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+
+    <title>LOGOS ERC Interview</title>
+
+    <meta name="description" content="LOGOS ERC Interview" />
+    <meta name="author" content="Nathanaël Fijalkow" />
+
+    <link href="css/fonts.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+
+<div id="flides">
+    <!-- <div id="canvas-bg"></div> -->
+
+    <!-- Part 1: Neuro-symbolic synthesis -->
+    <div class="part" data-x="0" data-y="0">
+
+        <div id="title" class="step" data-duration="0" data-x="500" data-y="200">
+            <h2>LOGOS</h2>
+
+            <h3><orange>Logic</orange> and <red>Games</red> for <br/><green>Correct</green> and <mauve>Scalable</mauve> <blue>Synthesis</blue></h3>
+            <br/>
+
+            <h4>Nathanaël Fijalkow &mdash; CNRS, LaBRI, University of Bordeaux</h4>
+        </div>
+
+        <div id="synthesis" class="step" data-x="500" data-y="600" data-scale="1">
+            <img src="img/synthesis.png"/>
+        </div>
+
+        <div id="impact" class="step" data-x="500" data-y="1050">
+            <div class="row">
+                <div>
+                    <div class="box blue small" data-label="Avionics">
+                    Generate certified code for physics-based simulations.
+                    </div>
+                    <br/>
+                    <br/>
+                    <center><img src="img/neuro-symbolic-synthesis.png" width="100%"></center> 
+                </div>
+                <div>
+                    <div class="box blue small" data-label="Robotics">
+                    Write a controller for a robot ensuring safety constraints.
+                    </div>
+                    <br/>
+                    <br/>
+                    <center><img src="img/reactive-synthesis.png" width="100%"></center>
+                </div>
+                <div>
+                    <div class="box blue small" data-label="Finance">
+                    Build flagging mechanisms for transactions. 
+                    </div>
+                    <br/>
+                    <br/>
+                    <center><img src="img/logic-synthesis.png" width="100%"></center> 
+                </div>
+            </div>
+
+        </div>
+
+        <div id="scalable-correct" class="step" data-x="500" data-y="1500">
+            <div class="row picture-row">
+                <div class="small">
+                <blue>Neural methods</blue> (neural networks, large language models) are <mauve>scalable</mauve>: they can handle large and complex specifications (although with <u>enormous compute</u>!)
+                </div>
+                <div class="image-box">
+                    <img src="img/1.png">
+                </div>
+            </div>
+
+            <div class="row picture-row slide_step">
+                <div class="small">
+                <red>Symbolic methods</red> (logic) are <green>correct</green>: they guarantee that the synthesized program satisfies the specification.
+                </div>
+                <div class="image-box">
+                    <img src="img/2.png">
+                </div>
+            </div>
+
+            <div class="row picture-row slide_step">
+                <div class="highlight">
+                We need both <green>correct</green> and <mauve>scalable</mauve>: <br/><b>neuro-symbolic methods</b>!
+                </div>
+                <div class="image-box">
+                    <img src="img/3.png">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="overview_intermediate" class="step unclickable" data-x="1500" data-y="900" data-scale="3">
+    </div>
+
+<!-- Part 2: Reactive synthesis -->
+    <div class="part" data-x="1500" data-y="300">
+
+        <div id="reactive-synthesis" class="step unclickable" data-fixed="1" data-x="0" data-y="0" data-scale=".8">
+            <h2>Reactive synthesis</h2>
+        </div>
+
+        <div id="reactive-synthesis-def" class="step" data-x="-250" data-y="200" data-scale=".5">
+            <div class="row">
+                <img src="img/taxi-slow.gif" width="50%"/>
+                <div>
+                    <img src="img/reactive-synthesis.png"/>
+                    <br/>
+                    <u>Example specification</u>: 
+                    <br/> "If the passenger changes their mind, the taxi still delivers them". 
+                </div>
+            </div>
+
+        </div>
+
+        <div id="reactive-synthesis-games" class="step" data-x="250" data-y="200" data-scale=".5">
+            <div class="row">
+                <div>
+                    <img src="img/book.jpg"/>
+                    <br/>
+                    <div class="small">
+                        Cambridge University Press
+                    </div>
+                </div>
+                <div>
+                    Reactive synthesis is often cast as a <blue>game</blue> between the <green>controller</green> and the <red>environment</red>.
+                    <br/><br/>
+                    <img src="img/taxi-graph.png"/>
+                </div>
+            </div>
+        </div>
+
+        <div id="reactive-synthesis-parity-games" class="step" data-x="-250" data-y="500" data-scale=".5">
+            <div class="box red small" data-label="Open problem">
+            Since 1991: complexity of solving parity games <red>(= reactive synthesis with complex specifications)</red>. Quasipolynomial barrier for <green>discrete</green> algorithms (SODA 2019).
+            </div>
+            <br/>
+            <div class="box mauve slide_step small" data-label="Objective">
+            Solve parity games in polynomial time.
+            </div>
+            <br/>
+            <div class="box blue slide_step small" data-label="Disruptive idea">
+            Efficiently explore the exponential space of strategies using <u>continuous optimization</u> (interior-point methods).
+            </div>
+            <br/>
+            <div class="box green slide_step small" data-label="Impact">
+            Resolves a 30+ year old open problem in TCS and scales reactive synthesis for complex specifications.
+            </div>
+        </div>
+
+        <div id="reactive-synthesis-pomdps" class="step" data-x="250" data-y="500" data-scale=".5">
+            <div class="box red small" data-label="Open problem">
+                Construct algorithms for POMDPs <red>(= reactive synthesis under partial observation)</red>.
+            </div>
+            <br/>
+            <div class="box mauve slide_step small" data-label="Objective">
+                Build the first practical <b>exact</b> (not statistical) algorithms for POMDPs.
+            </div>
+            <br/>
+            <div class="box blue slide_step small" data-label="Disruptive idea">
+                Our recent breakthrough decidability result (AAAI 2025 Outstanding Paper Award) introduced a new <u>information-theoretic</u> lens.
+            </div>
+            <br/>
+            <div class="box green slide_step small" data-label="Impact">
+                Aircraft collision avoidance, autonomous driving, robot navigation, infrastructure inspection and maintenance...
+            </div>
+        </div>
+
+        <!-- <div id="reactive-synthesis-impact" class="step" data-x="250" data-y="800" data-scale=".5">
+            <h2>Impact</h2>
+            <br/>
+            <div class="box blue" data-label="Robotics">
+            <ul>
+                <li><red>Today</red>: robot controllers are hand-coded or learned, and then tested.</li>
+                <li><green>With LOGOS</green>: synthesize the controller from the specifications in imperfect-information scenarios.</li>
+                <li><blue>Correctness matters</blue>: mathematical guarantees on specifications</li>
+            </ul>
+            </div>
+        </div> -->
+
+    </div>
+
+    <div id="overview_intermediate" class="step unclickable" data-x="1500" data-y="900" data-scale="3">
+    </div>
+
+<!-- Part 3: Logic synthesis -->
+    <div class="part" data-x="2400" data-y="300">
+
+        <div id="logic-synthesis" class="step unclickable" data-fixed="1" data-x="0" data-y="0" data-scale=".8">
+            <h2>Logic synthesis</h2>
+        </div>
+
+        <div id="logic-synthesis-def" class="step" data-x="-200" data-y="200" data-scale=".5">
+            <div class="row">
+                <div>
+                    <img src="img/logic-synthesis.png"/>
+                    Solves a binary classification task from machine learning.
+                    <br/><br/>But logical formulas are <red>interpretable</red>, <blue>composable</blue>, <green>verifiable</green>.
+                </div>
+                <div>
+                    <img src="img/classification.png">
+                </div>
+            </div>
+        </div>
+
+        <div id="logic-synthesis-parallel" class="step" data-x="250" data-y="200" data-scale=".5">
+            <h3>The disruptive approach:<br/> GPU accelerated logic synthesis</h3>
+
+            <div class="row">
+                <ul>
+                    <li>Logic synthesis is a <blue>combinatorial search problem</blue>: we need to explore the very large space of logical formulas.</li>
+                    <li>Combinatorial search problems are naturally <green>parallel</green>: search branches are independent of each other.</li>
+                </ul>
+                <div>
+                    <img src="img/search.png" width="50%">
+                </div>
+            </div>
+
+            <div class="slide_step">
+            Graphics Processing Units (<red>GPUs</red>) are <u>massively parallel architectures</u>.
+            They revolutionized deep learning and scientific computing.
+            </div>
+            <!-- <div class="row">
+                <img src="img/collage.png" width="70%" />
+                <div>
+                </div>
+            </div> -->
+        </div>
+
+        <div id="logic-synthesis-challenges" class="step" data-x="-200" data-y="500" data-scale=".5">
+            We obtained significant improvements using GPU acceleration in <blue>simple</blue> logic synthesis domains (CAV 2024, TACAS 2026, NeurIPS 2026).
+            <br/>            
+            <br/>            
+            LOGOS targets <red>three new directions</red>:
+            <ul>
+                <li><green>Recursive</green> formulas, with applications to hardware optimization</li>
+                <li><green>Quantitative</green> formulas, with applications to cyber-physical systems</li>
+                <li><green>More expressive</green> formalisms, with applications to cybersecurity</li>
+            </ul>
+            <!-- <center>
+            <img src="img/logic-cube.png">
+            </center> -->
+        </div>
+
+        <div id="logic-synthesis-impact" class="step" data-x="250" data-y="500" data-scale=".5">
+            <div class="box red small" data-label="Open problem">
+                Scale logic synthesis to industrial-size problems.
+            </div>
+            <br/>
+            <div class="box mauve slide_step small" data-label="Objective">
+                We target 10x improvements on three challenging benchmarks corresponding to the three new directions.
+            </div>
+            <br/>
+            <div class="box blue slide_step small" data-label="Disruptive idea">
+                Develop new algorithms taking advantage of <u>GPU acceleration</u>.
+            </div>
+            <br/>
+            <div class="box green slide_step small" data-label="Impact">
+                Scale logic synthesis in three application domains: hardware optimization, cyber-physical systems, and cybersecurity.
+            </div>
+        </div>
+
+    </div>
+
+    <div id="overview_intermediate" class="step unclickable" data-x="1500" data-y="900" data-scale="3">
+    </div>
+
+    <div id="neuro-symbolic-title" class="step unclickable" data-fixed="1" data-x="2000" data-y="1100" data-scale=".8">
+        <h2>Neuro-symbolic synthesis</h2>
+    </div>
+
+    <div id="final" class="step" data-x="2000" data-y="1450">  
+        <img src="img/final_generated.png" width="90%">
+
+        <div class="step_slide">
+            Synergy between the three pillars:
+            <ul>
+                <li><red>Reactive synthesis</red>: feedback loop.</li>
+                <li><blue>Logic synthesis</blue>: symbolic component.</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Backup slides: not part of the normal flow (data-fixed="1", so
+         'right'/'left' navigation skips them), reachable only via the
+         corner links below (see #backup-links) or a direct #id link. -->
+    <div class="part" data-x="1500" data-y="2000">
+
+        <div id="budget" class="step" data-fixed="1" data-x="-700" data-y="0" data-scale=".5">
+            <h3>Budget &mdash; beyond personnel</h3>
+            <br/>
+
+            <div class="box orange small" data-label="Travel &mdash; &euro;102K">
+            <ul>
+                <li>Presenting results at conferences: &euro;52K</li>
+                <li>Invited expert missions &amp; visits: &euro;25K</li>
+                <li>Dagstuhl-style brainstorming retreat with experts: &euro;25K</li>
+            </ul>
+            </div>
+            <br/>
+            <div class="box mauve small" data-label="Dissemination &mdash; &euro;25K">
+            Dedicated workshops (venue &amp; catering) to gather the community around LOGOS' results.
+            </div>
+            <br/>
+            <div class="box blue small" data-label="Equipment &mdash; &euro;9K">
+            Two GPU compute workstations for the team.
+            </div>
+        </div>
+
+        <div id="gantt" class="step" data-fixed="1" data-x="0" data-y="0" data-scale=".5">
+            <h3>Timeline, hires &amp; milestones</h3>
+
+            <!-- one swimlane per pillar: milestones (diamonds, hollow = decision
+                 point) above the hires (bars). Years are 140 units wide,
+                 starting at x=130. Colours match the pillars of the "Why me?" slide. -->
+            <svg viewBox="0 0 840 376" width="100%">
+                <defs>
+                    <marker id="gantt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                        <path d="M0,0 L10,5 L0,10 z" fill="#333" />
+                    </marker>
+                </defs>
+
+                <g font-family="PT Sans, sans-serif">
+                    <!-- year gridlines and labels -->
+                    <g stroke="#e0e0e0" stroke-width="1">
+                        <line x1="130" y1="30" x2="130" y2="372" />
+                        <line x1="270" y1="30" x2="270" y2="372" />
+                        <line x1="410" y1="30" x2="410" y2="372" />
+                        <line x1="550" y1="30" x2="550" y2="372" />
+                        <line x1="690" y1="30" x2="690" y2="372" />
+                        <line x1="830" y1="30" x2="830" y2="372" />
+                    </g>
+                    <g font-size="16" fill="#555" text-anchor="middle">
+                        <text x="200" y="20">Year 1</text>
+                        <text x="340" y="20">Year 2</text>
+                        <text x="480" y="20">Year 3</text>
+                        <text x="620" y="20">Year 4</text>
+                        <text x="760" y="20">Year 5</text>
+                    </g>
+
+                    <!-- lane separators -->
+                    <g stroke="#ccc" stroke-width="1">
+                        <line x1="0" y1="154" x2="830" y2="154" />
+                        <line x1="0" y1="282" x2="830" y2="282" />
+                    </g>
+
+                    <!-- pillar names -->
+                    <text x="4" y="86" font-size="18" font-weight="bold" fill="red">Pillar 1</text>
+                    <text x="4" y="106" font-size="15" fill="#555">Reactive</text>
+                    <text x="4" y="214" font-size="18" font-weight="bold" fill="green">Pillar 2</text>
+                    <text x="4" y="234" font-size="15" fill="#555">Logic</text>
+                    <text x="4" y="325" font-size="18" font-weight="bold" fill="blue">Pillar 3</text>
+                    <text x="4" y="345" font-size="15" fill="#555">Neuro-symbolic</text>
+
+                    <!-- milestones -->
+                    <g fill="#333">
+                        <polygon points="235,40.5 242.5,48 235,55.5 227.5,48" />
+                        <polygon points="410,40.5 417.5,48 410,55.5 402.5,48" />
+                        <polygon points="410,168.5 417.5,176 410,183.5 402.5,176" />
+                        <polygon points="550,168.5 557.5,176 550,183.5 542.5,176" />
+                        <polygon points="690,168.5 697.5,176 690,183.5 682.5,176" />
+                        <polygon points="550,296.5 557.5,304 550,311.5 542.5,304" />
+                        <polygon points="690,296.5 697.5,304 690,311.5 682.5,304" />
+                        <polygon points="830,296.5 837.5,304 830,311.5 822.5,304" />
+                    </g>
+                    <g font-size="16" fill="#333" text-anchor="middle">
+                        <text x="235" y="74">Restricted classes</text>
+                        <text x="410" y="74">Convex strategies</text>
+                        <text x="410" y="202">STL &amp; MBA learners</text>
+                        <text x="550" y="202">IWLS entry</text>
+                        <text x="690" y="202">10&times; on 3 benchmarks</text>
+                        <text x="550" y="330">GPU verifier</text>
+                        <text x="690" y="330">RL engine</text>
+                        <text x="838" y="330" text-anchor="end">ARC Prize</text>
+                    </g>
+
+                    <!-- hires -->
+                    <g stroke-width="2" font-size="15">
+                        <rect x="130" y="84" width="420" height="28" rx="6" fill="rgba(255,0,0,0.10)" stroke="red" />
+                        <text x="140" y="103" fill="#c00000">PhD student</text>
+                        <text x="540" y="103" fill="#c00000" text-anchor="end">36 mo</text>
+
+                        <rect x="130" y="118" width="420" height="28" rx="6" fill="rgba(255,0,0,0.10)" stroke="red" />
+                        <text x="140" y="137" fill="#c00000">Postdoc</text>
+                        <text x="540" y="137" fill="#c00000" text-anchor="end">36 mo</text>
+
+                        <rect x="270" y="212" width="420" height="28" rx="6" fill="rgba(0,128,0,0.12)" stroke="green" />
+                        <text x="280" y="231" fill="#006400">Postdoc</text>
+                        <text x="680" y="231" fill="#006400" text-anchor="end">36 mo</text>
+
+                        <rect x="410" y="246" width="420" height="28" rx="6" fill="rgba(255,165,0,0.18)" stroke="orange" />
+                        <text x="420" y="265" fill="#b36200">Research engineer &middot; Pillars 2 &amp; 3</text>
+                        <text x="820" y="265" fill="#b36200" text-anchor="end">36 mo</text>
+
+                        <rect x="550" y="340" width="280" height="28" rx="6" fill="rgba(0,0,255,0.10)" stroke="blue" />
+                        <text x="560" y="359" fill="#0000c0">Postdoc</text>
+                        <text x="820" y="359" fill="#0000c0" text-anchor="end">24 mo</text>
+                    </g>
+
+                    <!-- the GPU verifier of Pillar 3 builds on Pillar 2 -->
+                    <path d="M 470 275 C 470 300, 500 304, 538 304" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#gantt-arrow)" />
+                </g>
+            </svg>
+            <center class="small">Track record: 8 PhD students (6 defended) &middot; 5 postdocs &middot; 3 research engineers &middot; 23 interns.</center>
+        </div>
+
+        <div id="cv" class="step" data-fixed="1" data-x="700" data-y="0" data-scale=".5">
+            <div class="box red small" data-label="Pillar 1 &mdash; Reactive synthesis">
+                <ul>
+                    <li>SODA 2019: quasi-polynomial lower bound for parity games</li>
+                    <li>AAAI 2025 Outstanding Paper Award: information-theoretic POMDPs</li>
+                    <li>Cambridge University Press 2026: coordinated and coauthored the textbook <i>Games on Graphs</i></li>
+                </ul>
+            </div>
+            <br/>
+            <div class="box green small" data-label="Pillar 2 &mdash; GPU accelerated logic synthesis">
+                <ul>
+                    <li>CAV 2024: LTL learning on GPUs</li>
+                    <li>NeurIPS 2026: Mixed-boolean Arithmetic on GPUs</li>
+                </ul>
+            </div>
+            <br/>
+            <div class="box blue small" data-label="Pillar 3 &mdash; Neuro-symbolic and reinforcement learning">
+                <ul>
+                    <li>AAAI 2022, AAAI 2025: DeepSynth, a founding neuro-symbolic architecture</li>
+                    <li>Google.org 2024: Technical Lead LLM</li>
+                    <li>JOSS 2025: BordAX, a JAX-based reinforcement learning framework</li>
+                    <li>NeurIPS 2026: Analysing world models in Transformers</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="arc" class="step" data-fixed="1" data-x="1400" data-y="0" data-scale=".5">
+            <h3>Abstraction and Reasoning Challenge (ARC)</h3>
+            <br/>
+            <div class="row">
+                <img src="img/arc.png" width="50%" />
+                <div>
+                    <ul>
+                        <li>Frontier LLMs solve them using <b>massive</b> compute.</li>
+                        <li>Endowed with <b>$2 million</b> prize.</li>
+                    </ul>
+                    <div class="box green small" data-label="Objective">
+                    LOGOS' neuro-symbolic engine (Pillar 3) targets the <b>top position on the ARC-AGI leaderboard</b>.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="overview" class="step" data-duration="0" data-x="1500" data-y="900" data-scale="3">
+    </div>
+
+</div>
+
+<div id="backup-links">
+    <a href="#gantt">Timeline, hires &amp; milestones</a>
+    <a href="#cv">Why me?</a>
+    <a href="#budget">Budget</a>
+    <a href="#arc">ARC</a>
+</div>
+
+<script src="js/flides.js"></script>
+<script>flides().init();</script>
+
+<script>
+MathJax = {
+  tex: {inlineMath: [['$','$'], ['\\(','\\)']]}
+};
+</script>
+<script id="MathJax-script" src="js/mathjax/tex-svg.js"></script>
+
+</body>
+</html>

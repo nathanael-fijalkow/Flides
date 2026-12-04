@@ -1,0 +1,420 @@
+/*
+   This file has two parts:
+     1. a generic CSS reset + base typography (safe to tweak: sizes,
+        colors, the "a" link style, etc.)
+     2. the "Slides specific part" below - the opacity/visibility rules
+        that make step reveal, token animations and the overview modes
+        work. Leave those alone unless you know what you're changing.
+
+   Add your own per-slide rules (image widths, custom color classes,
+   etc.) at the bottom of this file as your talk grows.
+*/
+
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 100%;
+    font: inherit;
+    vertical-align: baseline;
+}
+
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section {
+    display: block;
+}
+body {
+    line-height: 1;
+}
+ol, ul {
+    list-style: none;
+}
+blockquote, q {
+    quotes: none;
+}
+blockquote:before, blockquote:after,
+q:before, q:after {
+    content: '';
+    content: none;
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+red {
+   color: red;
+}
+
+blue {
+   color: blue;
+}
+
+green {
+   color: green;
+}
+
+orange {
+   color: orange;
+}
+
+mauve {
+   color: #E0B0FF;
+}
+
+body {
+    font-family: 'PT Sans', sans-serif;
+    min-height: 740px;
+}
+
+h1,h2,h3,h4 {
+    text-align: center;
+}
+
+b, strong { font-weight: bold }
+i, em { font-style: italic }
+
+a {
+    color: inherit;
+    text-decoration: none;
+    padding: 0 0.1em;
+    background: rgba(255,255,255,0.5);
+    text-shadow: -1px -1px 2px rgba(100,100,100,0.9);
+    border-radius: 0.2em;
+
+    -webkit-transition: 0.5s;
+    -moz-transition:    0.5s;
+    -ms-transition:     0.5s;
+    -o-transition:      0.5s;
+    transition:         0.5s;
+}
+
+a:hover,
+a:focus {
+    background: rgba(255,255,255,1);
+    text-shadow: -1px -1px 2px rgba(100,100,100,0.5);
+}
+
+.step {
+    position: relative;
+    width: 900px;
+    padding: 40px;
+    margin: 0;
+
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing:    border-box;
+    -ms-box-sizing:     border-box;
+    -o-box-sizing:      border-box;
+    box-sizing:         border-box;
+
+    font-family: 'PT Serif', georgia, serif;
+    font-size: 30px;
+    line-height: 1.5;
+
+    -webkit-transition: opacity .1s;
+    -moz-transition:    opacity .1s;
+    -ms-transition:     opacity .1s;
+    -o-transition:      opacity .1s;
+    transition:         opacity .1s;
+}
+
+.flides-slide-number {
+    position: absolute;
+    right: 25px;
+    bottom: 15px;
+    font-family: 'PT Sans', sans-serif;
+    font-size: 26px;
+    line-height: 1;
+    opacity: .7;
+    pointer-events: none;
+}
+
+h1 {
+    font-size: 200px;
+}
+
+h2 {
+    font-size: 100px;
+    line-height: 1.1;
+}
+
+h3 {
+    font-size: 40px;
+}
+
+h4 {
+    font-size: 30px;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* side-by-side layout: put an image and some text as direct children */
+.row {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.row img {
+    flex: 0 0 auto;
+}
+
+/* rows pairing a text block with a screenshot: same image width across
+   all rows, height follows each image's own aspect ratio (no letterboxing) */
+.picture-row {
+    margin-bottom: 0;
+}
+
+.picture-row .small,
+.picture-row .highlight {
+    flex: 1 1 auto;
+}
+
+.picture-row .image-box {
+    flex: 0 0 200px;
+    width: 200px;
+}
+
+.picture-row .image-box img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.small {
+    font-size: 20px;
+}
+
+.highlight {
+    font-size: 30px;
+}
+
+ul {
+    display: block;
+    list-style: none;
+    margin: 10px 0 10px 60px;
+}
+
+li {
+    position: relative;
+    font-size: .7em;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    padding-left: 20px;
+}
+
+li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: .5em;
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    border-radius: 3px;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.box {
+    position: relative;
+    display: inline-block;
+    margin-top: 35px;
+    padding: 20px 35px;
+    border: 2px solid orange;
+    border-radius: 16px;
+    background: rgba(255,165,0,0.08);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+}
+
+/* add one of these alongside "box" to change its accent colour, e.g. class="box green" */
+.box.red   { border-color: red;   background: rgba(255,0,0,0.08); }
+.box.blue  { border-color: blue;  background: rgba(0,0,255,0.08); }
+.box.green { border-color: green; background: rgba(0,128,0,0.08); }
+.box.mauve { border-color: #E0B0FF; background: rgba(224,176,255,0.15); }
+
+.box[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -1.15em;
+    left: 20px;
+    padding: 0 8px;
+    font-family: 'PT Sans', sans-serif;
+    font-size: 1.1em;
+    line-height: 1;
+    font-weight: bold;
+    color: black;
+    background: transparent;
+}
+
+table {
+    width: 100%;
+}
+
+.slides {
+    padding: 0;
+}
+
+/*
+	Slides specific part
+*/
+
+#overview { 
+    display: none 
+}
+
+#flides { 
+    pointer-events: auto 
+}
+
+/*
+ opacity issues for animations (token)
+*/
+
+.token {
+    opacity: 0;
+}
+
+.token_invisible_past {
+    opacity: 0;
+}
+
+.token_invisible_future {
+    opacity: 0;
+}
+
+.token_visible {
+    opacity: 1;
+}
+
+/*
+ opacity issues for steps
+*/
+
+.step[data-fixed="1"] { 
+     opacity: 1;
+}
+
+.step.active { 
+     opacity: 1;
+}
+
+.step {
+     opacity: .1;
+}
+
+/*
+ opacity issues for slide_steps
+*/
+
+.slide_step.slide_step_visible { 
+     opacity: 1;
+}
+
+.slide_step.slide_step_hidden { 
+     opacity: .1;
+}
+
+.slide_step { 
+     opacity: .1;
+}
+
+/*
+ opacity issues for overview
+*/
+
+.flides-on-overview_intermediate .step.seen {
+    opacity: 1;
+}
+
+.flides-on-overview_intermediate .slide_step { 
+     opacity: 1;
+}
+
+.flides-on-overview .step {
+    opacity: 1;
+    cursor: pointer;
+}
+
+.flides-on-overview .slide_step {
+    opacity: 1;
+}
+
+/*
+ background image (tree), fixed on the canvas so zoomed-in slides only show
+ part of it, and the full picture appears on the overviews
+*/
+
+#canvas-bg {
+    position: absolute;
+    top: 900px;
+    left: 1500px;
+    width: 3000px;
+    height: 2000px;
+    transform: translate(-50%, -50%);
+
+    /* background: url('../img/screenshots/background.png') no-repeat center center; */
+    background-size: cover;
+    opacity: .04;
+    z-index: -1;
+    pointer-events: none;
+
+    -webkit-transition: opacity .3s;
+    -moz-transition:    opacity .3s;
+    -ms-transition:     opacity .3s;
+    -o-transition:      opacity .3s;
+    transition:         opacity .3s;
+}
+
+body.flides-on-overview_intermediate #canvas-bg,
+body.flides-on-overview #canvas-bg {
+    opacity: .12;
+}
+
+/*
+ corner menu linking to the backup slides (budget, timeline, CV). It lives
+ outside #flides (a sibling in the body, see index.html) so the canvas
+ pan/zoom transform never touches it - position: fixed then places it in
+ the actual top-right of the screen instead of some point on the canvas.
+ Shown only while the overview is on screen.
+*/
+#backup-links {
+    display: none;
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 10;
+
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+
+    font-family: 'PT Sans', sans-serif;
+    font-size: 18px;
+}
+
+body.flides-on-overview #backup-links {
+    display: flex;
+}
+
+#backup-links a {
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
