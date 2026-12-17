@@ -58,7 +58,7 @@
         <div class="who">Nathanaël Fijalkow<br/><mut>CNRS, LaBRI, Université de Bordeaux</mut></div>
         <div class="based">
             Based on: OpenAI, <i>Strongly polynomial linear programming</i>, 24 November 2026<br/>
-            C. Comin, <i>Explicit strongly polynomial bounds for mean-payoff and parity games</i>, arXiv:2612.09645<br/>
+            C. Comin, arXiv:2612.09645, 6 December 2026<br/>
             and a Lean 4 development on top of the first one
         </div>
     </div>
@@ -68,7 +68,7 @@
         <h2>The <em>claims</em></h2>
         <div class="card thm">
             <span class="lab">OpenAI, 24 November 2026</span>
-            A deterministic strongly polynomial algorithm for linear programming. The same search solves mean-payoff games, hence parity games. Its engine is <b>price search</b>, with $O(N^{60}L)$ sign queries.
+            A deterministic strongly polynomial algorithm for linear programming. The same search solves parity games. Its engine is <b>price search</b>, with $O(N^{60}L)$ sign queries.
         </div>
         <div class="slide_step">
             <div class="card thm">
@@ -96,7 +96,7 @@
         <h2>Four questions</h2>
         <ol class="road all">
             <li>What is price search?<span>A hidden box, and an oracle that is honest only where you are most wrong</span></li>
-            <li>How do parity games reduce to it?<span>Priorities, rewards, a discount, a contraction, and signs</span></li>
+            <li>How do parity games reduce to it?<span>A stopping game, a contraction, and signs</span></li>
             <li>What is the algorithm?<span>A recursive market of experts</span></li>
             <li>Why is it polynomial?<span>$N^{38.5}L$ queries, and what one query costs</span></li>
         </ol>
@@ -258,7 +258,7 @@
                 </div>
             </div>
             <div class="slide_step">
-                <p>Games are customers of the second kind. This is Part II.</p>
+                <p>Parity games are customers of the second kind. This is Part II.</p>
                 <p class="small">For contractions, few queries were already known to suffice: $O(n\log(1/\varepsilon))$ evaluations (Chen, Li, Yannakakis). Computing the query points was the expensive part. The news is the <b>running time</b>.</p>
             </div>
         </div>
@@ -278,7 +278,7 @@
             <h2>Where are we?</h2>
             <ol class="road">
                 <li class="done">What is price search?<span>A hidden box, and an oracle that is honest only where you are most wrong</span></li>
-                <li class="now">How do parity games reduce to it?<span>Priorities, rewards, a discount, a contraction, and signs</span></li>
+                <li class="now">How do parity games reduce to it?<span>A stopping game, a contraction, and signs</span></li>
                 <li>What is the algorithm?<span>A recursive market of experts</span></li>
                 <li>Why is it polynomial?<span>$N^{38.5}L$ queries, and what one query costs</span></li>
             </ol>
@@ -290,106 +290,53 @@
             <p><blue>Even</blue> owns the circles, <red>Odd</red> owns the squares. They move a token along the edges, forever. Each vertex has a priority.</p>
             <div class="card">
                 <span class="lab">Winning</span>
-                <blue>Even</blue> wins a play when the <b>largest</b> priority seen infinitely often is even.
+                <blue>Even</blue> wins a play when the <b>smallest</b> priority seen infinitely often is even.
             </div>
             <!-- svg:arena -->
 <svg class="fig" width="800" height="258" viewBox="0 0 800 258">
-<path d="M137,88 C104,28 196,28 163,87" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M387,85 C354,25 446,25 413,84" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M637,88 C604,28 696,28 663,87" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M176,102 Q275.0,66 371,101" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M373,123 Q275.0,158 176,123" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M427,112 L621,112" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M638,136 C570,224 230,224 163,137" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><circle cx="150.0" cy="112.0" r="26.0" class="f-card s-even w3"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="f-card s-odd w3"/><circle cx="650.0" cy="112.0" r="26.0" class="f-card s-even w3"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="114.0" y="117.0" class="end sm t-muted">priority 0</text><text x="400.0" y="160.0" class="mid sm t-muted">priority 1</text><text x="686.0" y="117.0" class="sm t-muted">priority 2</text>
-<g class="token"><path d="M176,102 Q275.0,66 371,101" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><path d="M373,123 Q275.0,158 176,123" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-odd">a → b → a → b → …   priorities 0, 1, 0, 1, …   largest seen forever: 1.  Odd wins this play.</text><text x="798.0" y="12.0" class="fc">1 / 5</text></g>
-<g class="token"><path d="M137,88 C104,28 196,28 163,87" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-even">Even does better: stay at a.   Priorities 0, 0, 0, …   Even wins.</text><text x="798.0" y="12.0" class="fc">2 / 5</text></g>
-<g class="token"><path d="M387,85 C354,25 446,25 413,84" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-odd">From b, Odd stays at b.   Priorities 1, 1, 1, …   Odd wins.</text><text x="798.0" y="12.0" class="fc">3 / 5</text></g>
-<g class="token"><path d="M637,88 C604,28 696,28 663,87" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-even">From c, Even stays at c.   Priorities 2, 2, 2, …   Even wins.</text><text x="798.0" y="12.0" class="fc">4 / 5</text></g>
-<g class="token"><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-even soft2"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-odd soft2"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-even soft2"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid b">Winning regions: Even wins from a and c, Odd wins from b.</text><text x="798.0" y="12.0" class="fc">5 / 5</text></g>
+<path d="M137,88 C104,28 196,28 163,87" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M387,85 C354,25 446,25 413,84" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M637,88 C604,28 696,28 663,87" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M176,102 Q275.0,66 371,101" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M373,123 Q275.0,158 176,123" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M427,112 L621,112" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M638,136 C570,224 230,224 163,137" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><circle cx="150.0" cy="112.0" r="26.0" class="f-card s-even w3"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="f-card s-odd w3"/><circle cx="650.0" cy="112.0" r="26.0" class="f-card s-even w3"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="114.0" y="117.0" class="end sm t-muted">priority 1</text><text x="400.0" y="160.0" class="mid sm t-muted">priority 2</text><text x="686.0" y="117.0" class="sm t-muted">priority 0</text>
+<g class="token"><path d="M637,88 C604,28 696,28 663,87" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-even">From c, Even stays at c.   Priorities 0, 0, 0, …   Even wins.</text><text x="798.0" y="12.0" class="fc">1 / 5</text></g>
+<g class="token"><path d="M137,88 C104,28 196,28 163,87" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-odd">From a, if Even stays at a:   priorities 1, 1, 1, …   Odd wins.</text><text x="798.0" y="12.0" class="fc">2 / 5</text></g>
+<g class="token"><path d="M176,102 Q275.0,66 371,101" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><path d="M387,85 C354,25 446,25 413,84" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-even">Even moves to b and hopes that Odd stays there:   2, 2, 2, …   Even would win.</text><text x="798.0" y="12.0" class="fc">3 / 5</text></g>
+<g class="token"><path d="M176,102 Q275.0,66 371,101" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><path d="M373,123 Q275.0,158 176,123" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-odd">Odd sends the token back:   1, 2, 1, 2, …   smallest seen forever: 1.   Odd wins.</text><text x="798.0" y="12.0" class="fc">4 / 5</text></g>
+<g class="token"><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-odd soft2"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-odd soft2"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-even soft2"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid b">Winning regions: Odd wins from a and b, Even wins from c.</text><text x="798.0" y="12.0" class="fc">5 / 5</text></g>
 </svg>
 <!-- /svg:arena -->
             <div class="hint"><kbd>Space</kbd> next frame</div>
-            <div class="slide_step"><p class="small">From each vertex one player wins, with a positional strategy. The problem: compute who. <mut>(Largest priority, as in Comin. The Lean proof uses the smallest.)</mut></p></div>
+            <div class="slide_step"><p class="small">From each vertex one player wins, with a positional strategy. The problem: compute who. Throughout: $n$ vertices, $m$ edges, priorities in $\{0,\dots,d-1\}$.</p></div>
         </div>
 
-        <div id="chain" class="step" data-x="2000" data-y="0">
-            <div class="kicker"><span class="num">II</span>Reduction</div>
-            <h2>The chain of <em>reductions</em></h2>
-            <div class="chain">
-                <div class="node"><b>Parity game</b><span>priorities</span></div>
-                <div class="arr">→</div>
-                <div class="node slide_step"><b>Mean payoff</b><span>rewards $\pm B^{\text{rank}}$</span></div>
-                <div class="arr">→</div>
-                <div class="node slide_step"><b>Discounted</b><span>factor $\beta = 1-t$</span></div>
-                <div class="arr">→</div>
-                <div class="node slide_step"><b>Fixed point</b><span>of a contraction $F$</span></div>
-                <div class="arr">→</div>
-                <div class="node slide_step hot"><b>Price search</b><span>signs of $F(z)-z$</span></div>
-            </div>
-            <div class="slide_step">
-                <ul>
-                    <li>One price search per game, in dimension $N=n$.</li>
-                    <li>One query is one Bellman update: $O(m+n)$ operations.</li>
-                    <li>An <b>approximate</b> fixed point is enough. Exact winners and strategies follow by one move of lookahead.</li>
-                </ul>
-            </div>
-            <div class="slide_step">
-                <div class="card">
-                    <span class="lab">What is classical, what is new</span>
-                    The first two arrows are from the nineties (Jurdziński; Zwick and Paterson). They were never enough: iterating $F$ takes exponential time. The news is the last arrow.
-                </div>
-            </div>
-            <div class="src">Comin, Section 3. Jurdziński 1998. Zwick, Paterson 1996.</div>
-        </div>
-
-        <div id="rewards" class="step" data-x="3000" data-y="0">
+        <div id="stopping" class="step" data-x="2000" data-y="0">
             <div class="kicker"><span class="num">II</span>Reduction, step 1</div>
-            <h2>Priorities become <em>rewards</em></h2>
-            <p>Rank the distinct priorities $0,\dots,d-1$ and put $B = 2n+1$. Every edge leaving $u$ gets the reward $\ w(u,v) = (-1)^{\kappa(u)}\,B^{\,\mathrm{rank}(u)}$.</p>
-            <p class="small">On the example $B=7$: the rewards are $+1$, $-7$, $+49$.</p>
-            <!-- svg:rewards -->
+            <h2>Stop the game <em>at random</em></h2>
+            <p>At each visit of a vertex of priority $q$, the game stops with probability $s_q = (8n)^{-(q+1)}$. Then <blue>Even</blue> is paid 1 if $q$ is even, and 0 if $q$ is odd. On the example $8n = 24$.</p>
+            <!-- svg:stopping -->
 <svg class="fig" width="800" height="258" viewBox="0 0 800 258">
-<path d="M137,88 C104,28 196,28 163,87" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M387,85 C354,25 446,25 413,84" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M637,88 C604,28 696,28 663,87" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M176,102 Q275.0,66 371,101" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M373,123 Q275.0,158 176,123" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M427,112 L621,112" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M638,136 C570,224 230,224 163,137" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><circle cx="150.0" cy="112.0" r="26.0" class="f-card s-even w3"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="f-card s-odd w3"/><circle cx="650.0" cy="112.0" r="26.0" class="f-card s-even w3"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="114.0" y="117.0" class="end sm t-muted">priority 0</text><text x="400.0" y="160.0" class="mid sm t-muted">priority 1</text><text x="686.0" y="117.0" class="sm t-muted">priority 2</text><text x="150.0" y="34.0" class="mid b t-even">+1</text><text x="275.0" y="76.0" class="mid b t-even">+1</text><text x="275.0" y="162.0" class="mid b t-odd">−7</text><text x="400.0" y="31.0" class="mid b t-odd">−7</text><text x="525.0" y="103.0" class="mid b t-odd">−7</text><text x="400.0" y="219.0" class="mid b t-even">+49</text><text x="650.0" y="34.0" class="mid b t-even">+49</text>
-<g class="token"><path d="M137,88 C104,28 196,28 163,87" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-even">cycle a:   mean +1 > 0.   Largest priority 0: even.</text><text x="798.0" y="12.0" class="fc">1 / 5</text></g>
-<g class="token"><path d="M176,102 Q275.0,66 371,101" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><path d="M373,123 Q275.0,158 176,123" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-odd">cycle a b:   mean (1 − 7) / 2 = −3 < 0.   Largest priority 1: odd.</text><text x="798.0" y="12.0" class="fc">2 / 5</text></g>
-<g class="token"><path d="M387,85 C354,25 446,25 413,84" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-odd">cycle b:   mean −7 < 0.   Largest priority 1: odd.</text><text x="798.0" y="12.0" class="fc">3 / 5</text></g>
-<g class="token"><path d="M176,102 Q275.0,66 371,101" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><path d="M427,112 L621,112" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><path d="M638,136 C570,224 230,224 163,137" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-even">cycle a b c:   mean (1 − 7 + 49) / 3 = 43/3 > 0.   Largest priority 2: even.</text><text x="798.0" y="12.0" class="fc">4 / 5</text></g>
-<g class="token"><path d="M637,88 C604,28 696,28 663,87" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="86.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="112.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="119.0" class="mid it b big">a</text><text x="400.0" y="119.0" class="mid it b big">b</text><text x="650.0" y="119.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-even">cycle c:   mean +49 > 0.   Largest priority 2: even.</text><text x="798.0" y="12.0" class="fc">5 / 5</text></g>
+<path d="M137,80 C104,20 196,20 163,79" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M387,77 C354,17 446,17 413,76" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M637,80 C604,20 696,20 663,79" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M176,94 Q275.0,58 371,93" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M373,115 Q275.0,150 176,115" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M427,104 L621,104" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><path d="M638,128 C570,216 230,216 163,129" class="s-muted f-none w2" marker-end="url(#ah-muted)"/><circle cx="150.0" cy="104.0" r="26.0" class="f-card s-even w3"/><rect x="374.0" y="78.0" width="52.0" height="52.0" rx="4" class="f-card s-odd w3"/><circle cx="650.0" cy="104.0" r="26.0" class="f-card s-even w3"/><text x="150.0" y="111.0" class="mid it b big">a</text><text x="400.0" y="111.0" class="mid it b big">b</text><text x="650.0" y="111.0" class="mid it b big">c</text><text x="114.0" y="92.0" class="end sm t-muted">priority 1</text><text x="114.0" y="110.0" class="end sm b">stop 1/24²</text><text x="114.0" y="128.0" class="end sm b t-odd">pays 0</text><text x="400.0" y="152.0" class="mid sm t-muted">priority 2</text><text x="400.0" y="170.0" class="mid sm"><tspan class="b">stop 1/24³</tspan>   <tspan class="b t-even">pays 1</tspan></text><text x="686.0" y="92.0" class="sm t-muted">priority 0</text><text x="686.0" y="110.0" class="sm b">stop 1/24</text><text x="686.0" y="128.0" class="sm b t-even">pays 1</text>
+<g class="token"><path d="M637,80 C604,20 696,20 663,79" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="104.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="78.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="104.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="111.0" class="mid it b big">a</text><text x="400.0" y="111.0" class="mid it b big">b</text><text x="650.0" y="111.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-even">Loop at c: the game stops at c and pays 1.   Value 1.</text><text x="798.0" y="12.0" class="fc">1 / 5</text></g>
+<g class="token"><path d="M137,80 C104,20 196,20 163,79" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="104.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="78.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="104.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="111.0" class="mid it b big">a</text><text x="400.0" y="111.0" class="mid it b big">b</text><text x="650.0" y="111.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-odd">Loop at a: the game stops at a and pays 0.   Value 0.</text><text x="798.0" y="12.0" class="fc">2 / 5</text></g>
+<g class="token"><path d="M176,94 Q275.0,58 371,93" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><path d="M373,115 Q275.0,150 176,115" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="104.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="78.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="104.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="111.0" class="mid it b big">a</text><text x="400.0" y="111.0" class="mid it b big">b</text><text x="650.0" y="111.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid ">Cycle a b: each round stops at a with chance 1/24², at b with chance 1/24³.</text><text x="798.0" y="12.0" class="fc">3 / 5</text></g>
+<g class="token"><path d="M176,94 Q275.0,58 371,93" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><path d="M373,115 Q275.0,150 176,115" class="s-gold f-none w5" marker-end="url(#ah-gold)"/><circle cx="150.0" cy="104.0" r="26.0" class="s-even w3 f-card"/><rect x="374.0" y="78.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-card"/><circle cx="650.0" cy="104.0" r="26.0" class="s-even w3 f-card"/><text x="150.0" y="111.0" class="mid it b big">a</text><text x="400.0" y="111.0" class="mid it b big">b</text><text x="650.0" y="111.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid t-odd">So it stops at a 24 times more often than at b:   Even gets about 1/25.</text><text x="798.0" y="12.0" class="fc">4 / 5</text></g>
+<g class="token"><circle cx="150.0" cy="104.0" r="26.0" class="s-even w3 f-odd soft2"/><rect x="374.0" y="78.0" width="52.0" height="52.0" rx="4" class="s-odd w3 f-odd soft2"/><circle cx="650.0" cy="104.0" r="26.0" class="s-even w3 f-even soft2"/><text x="150.0" y="111.0" class="mid it b big">a</text><text x="400.0" y="111.0" class="mid it b big">b</text><text x="650.0" y="111.0" class="mid it b big">c</text><text x="400.0" y="250.0" class="mid b">Values: 0.04 at a,  0.04 at b,  1 at c.   Below 1/4: Odd wins.   Above 3/4: Even wins.</text><text x="798.0" y="12.0" class="fc">5 / 5</text></g>
 </svg>
-<!-- /svg:rewards -->
+<!-- /svg:stopping -->
             <div class="hint"><kbd>Space</kbd> next frame</div>
             <div class="slide_step">
-                <div class="card ok">
-                    <span class="lab">Why it works</span>
-                    On a simple cycle of largest rank $j$, the top terms have the same sign and size $B^j$. The others add up to at most $nB^{j-1} \lt B^j$. So the mean is positive exactly when the largest priority is even.
+                <div class="card thm">
+                    <span class="lab">Theorem (checked in Lean)</span>
+                    Let $v^*_i$ be the value from $i$: the expected payoff when both play well. Then $v^*_i \ge \tfrac34$ where Even wins the parity game, and $v^*_i \le \tfrac14$ where Odd wins.
                 </div>
             </div>
+            <div class="slide_step"><p class="small">Why: on a cycle of smallest priority $q$, a round stops at priority $q$ with probability $s_q$, and at all vertices of larger priority together with probability at most $n\,s_{q+1} = s_q/8$.</p></div>
         </div>
 
-        <div id="discount" class="step" data-x="4000" data-y="0">
+        <div id="contraction" class="step" data-x="3000" data-y="0">
             <div class="kicker"><span class="num">II</span>Reduction, step 2</div>
-            <h2><em>Discount</em> the game</h2>
-            <ul>
-                <li>Normalise: $r_{ij} = w(i,j)/U$ with $U = \max |w|$.</li>
-                <li>Take $t \approx 1/(64n^3U)$, a power of two, and $\beta = 1-t$.</li>
-                <li>A play with rewards $r_0, r_1, \dots$ pays $\ t\sum_{k\ge 0}\beta^k r_k$.</li>
-            </ul>
+            <h2>The Bellman map is a <em>contraction</em></h2>
             <div class="card">
-                <span class="lab">Bellman map</span>
-                $F_i(x) = \operatorname{ext}_{(i,j)\in E}\ \{\,t\,r_{ij} + \beta\,x_j\,\}$, with a max at <blue>Even</blue>'s vertices and a min at <red>Odd</red>'s.
-            </div>
-            <div class="slide_step">
-                <p class="small">On the example ($U=49$):</p>
-                <p class="small center">$F_a(x) = \tfrac{t}{49} + \beta\max\{x_a,x_b\}$ &nbsp;&nbsp; $F_b(x) = -\tfrac{t}{7} + \beta\min\{x_a,x_b,x_c\}$ &nbsp;&nbsp; $F_c(x) = t + \beta\max\{x_a,x_c\}$</p>
-            </div>
-            <div class="slide_step">
-                <div class="card ok">
-                    <span class="lab">Its fixed point</span>
-                    $v^* = \left(\tfrac{1}{49},\ -\tfrac17,\ 1\right)$. The signs are the winners: <blue>a</blue>, <red>b</red>, <blue>c</blue>.
-                </div>
-            </div>
-        </div>
-
-        <div id="contraction" class="step" data-x="0" data-y="780">
-            <div class="kicker"><span class="num">II</span>Reduction, step 2</div>
-            <h2>$F$ is a <em>contraction</em></h2>
-            <div class="card">
-                <span class="lab">In the max norm</span>
-                $\|F(x)-F(y)\|_\infty \le \beta\,\|x-y\|_\infty$. So $F$ has a unique fixed point $v^*$: the vector of discounted values.
+                <span class="lab">One step of the game</span>
+                $F_i(x) = s_i\,c_i + (1-s_i)\operatorname{ext}_{(i,j)\in E}\, x_j$, with a max at <blue>Even</blue>'s vertices and a min at <red>Odd</red>'s. Here $s_i$ is the stop probability at $i$ and $c_i \in \{0,1\}$ its payment.
+                Then $\|F(x)-F(y)\|_\infty \le \beta\,\|x-y\|_\infty$ with $\beta = 1-s$ and $s = (8n)^{-d}$. The unique fixed point is $v^*$.
             </div>
             <!-- svg:contraction -->
 <svg class="fig" width="800" height="300" viewBox="0 0 800 300">
@@ -398,37 +345,19 @@
 <g class="token"><rect x="75.0" y="10.0" width="280.0" height="280.0" rx="0" class="f-none s-even dash"/><rect x="128.0" y="63.0" width="174.0" height="174.0" rx="0" class="f-none s-even w2"/><circle cx="355.0" cy="90.0" r="5.5" class="f-ink"/><text x="364.0" y="81.0" class="it b">x</text><line x1="355.0" y1="90.0" x2="169.0" y2="71.4" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="155.0" cy="70.0" r="5.5" class="f-ink"/><text x="146.0" y="61.0" class="it b end">F(x)</text><text x="420.0" y="110.0" class="b big">F(x) has error ≤ βu</text><text x="798.0" y="12.0" class="fc">2 / 5</text></g>
 <g class="token"><rect x="75.0" y="10.0" width="280.0" height="280.0" rx="0" class="f-none s-even dash"/><rect x="128.0" y="63.0" width="174.0" height="174.0" rx="0" class="f-none s-even dash"/><rect x="161.0" y="96.0" width="108.0" height="108.0" rx="0" class="f-none s-even w2"/><circle cx="355.0" cy="90.0" r="5.5" class="f-ink"/><text x="364.0" y="81.0" class="it b">x</text><line x1="355.0" y1="90.0" x2="169.0" y2="71.4" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="155.0" cy="70.0" r="5.5" class="f-ink"/><text x="146.0" y="61.0" class="it b end">F(x)</text><line x1="155.0" y1="70.0" x2="160.6" y2="172.3" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="161.0" cy="180.0" r="5.5" class="f-ink"/><text x="152.0" y="171.0" class="it b end">F²(x)</text><text x="420.0" y="110.0" class="b big">F²(x) has error ≤ β²u</text><text x="798.0" y="12.0" class="fc">3 / 5</text></g>
 <g class="token"><rect x="75.0" y="10.0" width="280.0" height="280.0" rx="0" class="f-none s-even dash"/><rect x="128.0" y="63.0" width="174.0" height="174.0" rx="0" class="f-none s-even dash"/><rect x="161.0" y="96.0" width="108.0" height="108.0" rx="0" class="f-none s-even dash"/><rect x="182.0" y="117.0" width="66.0" height="66.0" rx="0" class="f-none s-even w2"/><circle cx="355.0" cy="90.0" r="5.5" class="f-ink"/><text x="364.0" y="81.0" class="it b">x</text><line x1="355.0" y1="90.0" x2="169.0" y2="71.4" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="155.0" cy="70.0" r="5.5" class="f-ink"/><text x="146.0" y="61.0" class="it b end">F(x)</text><line x1="155.0" y1="70.0" x2="160.6" y2="172.3" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="161.0" cy="180.0" r="5.5" class="f-ink"/><text x="152.0" y="171.0" class="it b end">F²(x)</text><line x1="161.0" y1="180.0" x2="192.6" y2="124.2" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="195.0" cy="120.0" r="5.5" class="f-ink"/><text x="186.0" y="111.0" class="it b end"></text><text x="420.0" y="110.0" class="b big">F³(x) has error ≤ β³u</text><text x="798.0" y="12.0" class="fc">4 / 5</text></g>
-<g class="token"><rect x="75.0" y="10.0" width="280.0" height="280.0" rx="0" class="f-none s-even dash"/><rect x="128.0" y="63.0" width="174.0" height="174.0" rx="0" class="f-none s-even dash"/><rect x="161.0" y="96.0" width="108.0" height="108.0" rx="0" class="f-none s-even dash"/><rect x="182.0" y="117.0" width="66.0" height="66.0" rx="0" class="f-none s-even w2"/><circle cx="355.0" cy="90.0" r="5.5" class="f-ink"/><text x="364.0" y="81.0" class="it b">x</text><line x1="355.0" y1="90.0" x2="169.0" y2="71.4" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="155.0" cy="70.0" r="5.5" class="f-ink"/><text x="146.0" y="61.0" class="it b end">F(x)</text><line x1="155.0" y1="70.0" x2="160.6" y2="172.3" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="161.0" cy="180.0" r="5.5" class="f-ink"/><text x="152.0" y="171.0" class="it b end">F²(x)</text><line x1="161.0" y1="180.0" x2="192.6" y2="124.2" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="195.0" cy="120.0" r="5.5" class="f-ink"/><text x="186.0" y="111.0" class="it b end"></text><text x="420.0" y="110.0" class="b big">Each step gains a factor β.</text><text x="420.0" y="138.0" class="">With β = 1 − t, halving the</text><text x="420.0" y="166.0" class="">error takes about 1/t steps.</text><text x="798.0" y="12.0" class="fc">5 / 5</text></g>
+<g class="token"><rect x="75.0" y="10.0" width="280.0" height="280.0" rx="0" class="f-none s-even dash"/><rect x="128.0" y="63.0" width="174.0" height="174.0" rx="0" class="f-none s-even dash"/><rect x="161.0" y="96.0" width="108.0" height="108.0" rx="0" class="f-none s-even dash"/><rect x="182.0" y="117.0" width="66.0" height="66.0" rx="0" class="f-none s-even w2"/><circle cx="355.0" cy="90.0" r="5.5" class="f-ink"/><text x="364.0" y="81.0" class="it b">x</text><line x1="355.0" y1="90.0" x2="169.0" y2="71.4" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="155.0" cy="70.0" r="5.5" class="f-ink"/><text x="146.0" y="61.0" class="it b end">F(x)</text><line x1="155.0" y1="70.0" x2="160.6" y2="172.3" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="161.0" cy="180.0" r="5.5" class="f-ink"/><text x="152.0" y="171.0" class="it b end">F²(x)</text><line x1="161.0" y1="180.0" x2="192.6" y2="124.2" class="s-muted " marker-end="url(#ah-muted)"/><circle cx="195.0" cy="120.0" r="5.5" class="f-ink"/><text x="186.0" y="111.0" class="it b end"></text><text x="420.0" y="110.0" class="b big">Each step gains a factor β.</text><text x="420.0" y="138.0" class="">With β = 1 − s, halving the</text><text x="420.0" y="166.0" class="">error takes about 1/s steps.</text><text x="798.0" y="12.0" class="fc">5 / 5</text></g>
 </svg>
 <!-- /svg:contraction -->
             <div class="hint"><kbd>Space</kbd> next frame</div>
             <div class="slide_step">
                 <div class="card warn">
                     <span class="lab">Too slow</span>
-                    $1/t = 64n^3U$ and $U = (2n+1)^{d-1}$: exponentially many steps. Price search will pay $\log(1/t)$ instead of $1/t$.
+                    Iterating $F$ takes about $1/s = (8n)^d$ steps. Price search will pay $\log(1/s)$ instead.
                 </div>
             </div>
         </div>
 
-        <div id="recovery" class="step" data-x="1000" data-y="780">
-            <div class="kicker"><span class="num">II</span>Reduction, step 2</div>
-            <h2>How close to $v^*$ must we get?</h2>
-            <div class="card thm">
-                <span class="lab">Lemma (exact recovery)</span>
-                Let $\|x-v^*\|_\infty \le e$ with $e \le t/(16n^2U)$. Choose in each row of $F(x)$ an edge that attains the max or the min. This gives <b>optimal positional strategies</b> for both players.
-            </div>
-            <div class="slide_step">
-                <ul>
-                    <li>For a positional play, the discounted payoff and the mean payoff differ by at most $2(n-1)t$.</li>
-                    <li>Freezing the chosen edges moves the fixed point by at most $2e/t$.</li>
-                    <li>So the strategy loses at most $4(n-1)t + 2e/t \le \dfrac{1}{4n^2U}$.</li>
-                    <li>Two different cycle means differ by at least $\dfrac{1}{n^2U}$. Hence it loses nothing.</li>
-                </ul>
-            </div>
-            <div class="slide_step"><p>For parity games: the sign of the value at a vertex is its winner.</p></div>
-        </div>
-
-        <div id="keyfact" class="step" data-x="2000" data-y="780">
+        <div id="keyfact" class="step" data-x="4000" data-y="0">
             <div class="kicker"><span class="num">II</span>Reduction, step 3</div>
             <h2>The one <em>geometric</em> fact</h2>
             <div class="card idea">
@@ -449,117 +378,105 @@
             <div class="hint"><kbd>Space</kbd> next frame</div>
         </div>
 
-        <div id="liar" class="step" data-x="3000" data-y="780">
+        <div id="liar" class="step" data-x="0" data-y="780">
             <div class="kicker"><span class="num">II</span>Reduction, step 3</div>
             <h2>Elsewhere, a sign can <em>lie</em></h2>
-            <p>Our game, at the point $z = \left(-\tfrac12,\ -\tfrac14,\ 1\right)$. Recall $v^* = \left(\tfrac1{49},\ -\tfrac17,\ 1\right)$.</p>
+            <p>Our game, at the point $z = \left(\tfrac12,\ \tfrac14,\ 1\right)$. Recall $v^* \approx \left(0.04,\ 0.04,\ 1\right)$.</p>
             <!-- svg:liar -->
 <svg class="fig" width="800" height="262" viewBox="0 0 800 262">
-<line x1="150.0" y1="46.0" x2="750.0" y2="46.0" class="ax"/><line x1="185.3" y1="42.0" x2="185.3" y2="50.0" class="ax"/><line x1="361.8" y1="42.0" x2="361.8" y2="50.0" class="ax"/><line x1="538.2" y1="42.0" x2="538.2" y2="50.0" class="ax"/><line x1="714.7" y1="42.0" x2="714.7" y2="50.0" class="ax"/><text x="40.0" y="51.0" class="it b big">a</text><text x="58.0" y="51.0" class="sm t-even">(Even)</text><path d="M369.0,39.0 L376.0,46.0 L369.0,53.0 L362.0,46.0 Z" class="f-gold"/><text x="369.0" y="33.0" class="mid sm t-gold b">v* = 1/49</text><line x1="150.0" y1="118.0" x2="750.0" y2="118.0" class="ax"/><line x1="185.3" y1="114.0" x2="185.3" y2="122.0" class="ax"/><line x1="361.8" y1="114.0" x2="361.8" y2="122.0" class="ax"/><line x1="538.2" y1="114.0" x2="538.2" y2="122.0" class="ax"/><line x1="714.7" y1="114.0" x2="714.7" y2="122.0" class="ax"/><text x="40.0" y="123.0" class="it b big">b</text><text x="58.0" y="123.0" class="sm t-odd">(Odd)</text><path d="M311.3,111.0 L318.3,118.0 L311.3,125.0 L304.3,118.0 Z" class="f-gold"/><text x="311.3" y="105.0" class="mid sm t-gold b">v* = −1/7</text><line x1="150.0" y1="190.0" x2="750.0" y2="190.0" class="ax"/><line x1="185.3" y1="186.0" x2="185.3" y2="194.0" class="ax"/><text x="185.3" y="230.0" class="mid sm t-muted">−0.5</text><line x1="361.8" y1="186.0" x2="361.8" y2="194.0" class="ax"/><text x="361.8" y="230.0" class="mid sm t-muted">0</text><line x1="538.2" y1="186.0" x2="538.2" y2="194.0" class="ax"/><text x="538.2" y="230.0" class="mid sm t-muted">0.5</text><line x1="714.7" y1="186.0" x2="714.7" y2="194.0" class="ax"/><text x="714.7" y="230.0" class="mid sm t-muted">1</text><text x="40.0" y="195.0" class="it b big">c</text><text x="58.0" y="195.0" class="sm t-even">(Even)</text><path d="M714.7,183.0 L721.7,190.0 L714.7,197.0 L707.7,190.0 Z" class="f-gold"/><text x="714.7" y="177.0" class="mid sm t-gold b">v* = 1</text>
-<g class="token"><circle cx="185.3" cy="46.0" r="6.0" class="f-ink"/><text x="185.3" y="67.0" class="mid sm b">z = −1/2</text><circle cx="273.5" cy="118.0" r="6.0" class="f-ink"/><text x="273.5" y="139.0" class="mid sm b">z = −1/4</text><circle cx="714.7" cy="190.0" r="9.0" class="f-none s-ink w2"/><text x="700.7" y="211.0" class="sm b end">z = 1: exact</text><text x="400.0" y="256.0" class="mid t-muted">errors: 0.52 at a,  0.11 at b,  0 at c.   The largest error is at a.</text><text x="798.0" y="12.0" class="fc">1 / 3</text></g>
-<g class="token"><circle cx="185.3" cy="46.0" r="6.0" class="f-ink"/><text x="185.3" y="67.0" class="mid sm b">z = −1/2</text><circle cx="273.5" cy="118.0" r="6.0" class="f-ink"/><text x="273.5" y="139.0" class="mid sm b">z = −1/4</text><circle cx="714.7" cy="190.0" r="9.0" class="f-none s-ink w2"/><text x="700.7" y="211.0" class="sm b end">z = 1: exact</text><line x1="194.3" y1="46.0" x2="265.3" y2="46.0" class="s-green w5" marker-end="url(#ah-green)"/><text x="467.6" y="34.0" class="t-green b">sign +: go up.  Correct.</text><text x="400.0" y="256.0" class="mid t-muted">at a, the coordinate of largest error, the sign of F(z) − z is right</text><text x="798.0" y="12.0" class="fc">2 / 3</text></g>
-<g class="token"><circle cx="185.3" cy="46.0" r="6.0" class="f-ink"/><text x="185.3" y="67.0" class="mid sm b">z = −1/2</text><circle cx="273.5" cy="118.0" r="6.0" class="f-ink"/><text x="273.5" y="139.0" class="mid sm b">z = −1/4</text><circle cx="714.7" cy="190.0" r="9.0" class="f-none s-ink w2"/><text x="700.7" y="211.0" class="sm b end">z = 1: exact</text><line x1="194.3" y1="46.0" x2="265.3" y2="46.0" class="s-green w5" marker-end="url(#ah-green)"/><text x="467.6" y="34.0" class="t-green b">sign +: go up.  Correct.</text><line x1="264.5" y1="118.0" x2="193.5" y2="118.0" class="s-odd w5" marker-end="url(#ah-odd)"/><text x="467.6" y="106.0" class="t-odd b">sign −: go down.  Wrong!</text><text x="400.0" y="256.0" class="mid t-muted">at b the sign of F(z) − z points away from v*</text><text x="798.0" y="12.0" class="fc">3 / 3</text></g>
+<line x1="150.0" y1="46.0" x2="750.0" y2="46.0" class="ax"/><line x1="200.0" y1="42.0" x2="200.0" y2="50.0" class="ax"/><line x1="325.0" y1="42.0" x2="325.0" y2="50.0" class="ax"/><line x1="450.0" y1="42.0" x2="450.0" y2="50.0" class="ax"/><line x1="575.0" y1="42.0" x2="575.0" y2="50.0" class="ax"/><line x1="700.0" y1="42.0" x2="700.0" y2="50.0" class="ax"/><text x="40.0" y="51.0" class="it b big">a</text><text x="58.0" y="51.0" class="sm t-even">(Even)</text><path d="M220.0,39.0 L227.0,46.0 L220.0,53.0 L213.0,46.0 Z" class="f-gold"/><text x="220.0" y="33.0" class="mid sm t-gold b">v* ≈ 0.04</text><line x1="150.0" y1="118.0" x2="750.0" y2="118.0" class="ax"/><line x1="200.0" y1="114.0" x2="200.0" y2="122.0" class="ax"/><line x1="325.0" y1="114.0" x2="325.0" y2="122.0" class="ax"/><line x1="450.0" y1="114.0" x2="450.0" y2="122.0" class="ax"/><line x1="575.0" y1="114.0" x2="575.0" y2="122.0" class="ax"/><line x1="700.0" y1="114.0" x2="700.0" y2="122.0" class="ax"/><text x="40.0" y="123.0" class="it b big">b</text><text x="58.0" y="123.0" class="sm t-odd">(Odd)</text><path d="M220.0,111.0 L227.0,118.0 L220.0,125.0 L213.0,118.0 Z" class="f-gold"/><text x="220.0" y="105.0" class="mid sm t-gold b">v* ≈ 0.04</text><line x1="150.0" y1="190.0" x2="750.0" y2="190.0" class="ax"/><line x1="200.0" y1="186.0" x2="200.0" y2="194.0" class="ax"/><text x="200.0" y="230.0" class="mid sm t-muted">0</text><line x1="325.0" y1="186.0" x2="325.0" y2="194.0" class="ax"/><text x="325.0" y="230.0" class="mid sm t-muted">1/4</text><line x1="450.0" y1="186.0" x2="450.0" y2="194.0" class="ax"/><text x="450.0" y="230.0" class="mid sm t-muted">1/2</text><line x1="575.0" y1="186.0" x2="575.0" y2="194.0" class="ax"/><text x="575.0" y="230.0" class="mid sm t-muted">3/4</text><line x1="700.0" y1="186.0" x2="700.0" y2="194.0" class="ax"/><text x="700.0" y="230.0" class="mid sm t-muted">1</text><text x="40.0" y="195.0" class="it b big">c</text><text x="58.0" y="195.0" class="sm t-even">(Even)</text><path d="M700.0,183.0 L707.0,190.0 L700.0,197.0 L693.0,190.0 Z" class="f-gold"/><text x="700.0" y="177.0" class="mid sm t-gold b">v* = 1</text>
+<g class="token"><circle cx="450.0" cy="46.0" r="6.0" class="f-ink"/><text x="450.0" y="67.0" class="mid sm b">z = 1/2</text><circle cx="325.0" cy="118.0" r="6.0" class="f-ink"/><text x="325.0" y="139.0" class="mid sm b">z = 1/4</text><circle cx="700.0" cy="190.0" r="9.0" class="f-none s-ink w2"/><text x="686.0" y="211.0" class="sm b end">z = 1: exact</text><text x="400.0" y="256.0" class="mid t-muted">errors: 0.46 at a,  0.21 at b,  0 at c.   The largest error is at a.</text><text x="798.0" y="12.0" class="fc">1 / 3</text></g>
+<g class="token"><circle cx="450.0" cy="46.0" r="6.0" class="f-ink"/><text x="450.0" y="67.0" class="mid sm b">z = 1/2</text><circle cx="325.0" cy="118.0" r="6.0" class="f-ink"/><text x="325.0" y="139.0" class="mid sm b">z = 1/4</text><circle cx="700.0" cy="190.0" r="9.0" class="f-none s-ink w2"/><text x="686.0" y="211.0" class="sm b end">z = 1: exact</text><line x1="441.0" y1="46.0" x2="370.0" y2="46.0" class="s-green w5" marker-end="url(#ah-green)"/><text x="480.0" y="34.0" class="t-green b">sign −: go down.  Correct.</text><text x="400.0" y="256.0" class="mid t-muted">at a, the coordinate of largest error, the sign of F(z) − z is right</text><text x="798.0" y="12.0" class="fc">2 / 3</text></g>
+<g class="token"><circle cx="450.0" cy="46.0" r="6.0" class="f-ink"/><text x="450.0" y="67.0" class="mid sm b">z = 1/2</text><circle cx="325.0" cy="118.0" r="6.0" class="f-ink"/><text x="325.0" y="139.0" class="mid sm b">z = 1/4</text><circle cx="700.0" cy="190.0" r="9.0" class="f-none s-ink w2"/><text x="686.0" y="211.0" class="sm b end">z = 1: exact</text><line x1="441.0" y1="46.0" x2="370.0" y2="46.0" class="s-green w5" marker-end="url(#ah-green)"/><text x="480.0" y="34.0" class="t-green b">sign −: go down.  Correct.</text><line x1="334.0" y1="118.0" x2="405.0" y2="118.0" class="s-odd w5" marker-end="url(#ah-odd)"/><text x="430.0" y="106.0" class="t-odd b">sign +: go up.  Wrong!</text><text x="400.0" y="256.0" class="mid t-muted">at b the sign of F(z) − z points away from v*</text><text x="798.0" y="12.0" class="fc">3 / 3</text></g>
 </svg>
 <!-- /svg:liar -->
             <div class="hint"><kbd>Space</kbd> next frame</div>
             <div class="slide_step">
                 <div class="card warn">
                     <span class="lab">Why</span>
-                    $b$ belongs to Odd: $F_b(z) = -\tfrac t7 + \beta\min\{z_a,z_b,z_c\} \approx z_a = -\tfrac12$. Since $z_a$ is far too low, $b$ looks better for Odd than it is.
+                    $b$ belongs to Odd: $F_b(z) = s_b + (1-s_b)\min\{z_a,z_b,z_c\} = z_b + s_b\,(1-z_b) \gt z_b$. Since $z_a$ is far too high, Odd does not see that moving to $a$ is the best move.
                 </div>
             </div>
         </div>
 
-        <div id="signoracle" class="step" data-x="4000" data-y="780">
+        <div id="signoracle" class="step" data-x="1000" data-y="780">
             <div class="kicker"><span class="num">II</span>Reduction, step 3</div>
             <h2>The <em>sign oracle</em> of a game</h2>
             <ul>
-                <li>Accuracy $e \approx t/(16n^2U)$, grid step $\Delta = te/16$, bound $R = \lceil 2/\Delta\rceil$.</li>
-                <li>A price $p \in \mathbb{Q}^n$ stands for the point $z = \Delta\,p$.</li>
+                <li>Target accuracy $\tfrac18$, grid step $\Delta = s/64$, bound $R = \lceil 2/\Delta\rceil = 128\,(8n)^d$.</li>
+                <li>A price $p \in \mathbb{Q}^n$ stands for the point $z = \Delta\,p$, clipped to $[0,1]^n$.</li>
                 <li>The oracle returns the signs of $F_i(z)-z_i$, for all $i$. Cost: $O(m+n)$.</li>
             </ul>
             <div class="slide_step">
                 <div class="card">
                     <span class="lab">The hidden hypothesis (it lives in the proof only)</span>
-                    All $2n$ slots, with demands $a_{i,h} = \left\lfloor \dfrac{h\,v^*_i - e/2}{\Delta}\right\rfloor$. In words: every coordinate of $z$ is within about $e/2$ of $v^*$.
+                    All $2n$ slots, with demands $a_{i,h} = \left\lfloor \dfrac{h\,v^*_i - 1/8}{\Delta}\right\rfloor$. In words: every coordinate of $z$ is within about $\tfrac18$ of $v^*$.
                 </div>
                 <!-- svg:grid -->
 <svg class="fig" width="800" height="158" viewBox="0 0 800 158">
 <line x1="56.2" y1="78.0" x2="743.8" y2="78.0" class="ax"/><line x1="70.0" y1="74.0" x2="70.0" y2="82.0" class="ax"/><line x1="97.5" y1="74.0" x2="97.5" y2="82.0" class="ax"/><line x1="125.0" y1="74.0" x2="125.0" y2="82.0" class="ax"/><line x1="152.5" y1="74.0" x2="152.5" y2="82.0" class="ax"/><line x1="180.0" y1="74.0" x2="180.0" y2="82.0" class="ax"/><line x1="207.5" y1="74.0" x2="207.5" y2="82.0" class="ax"/><line x1="235.0" y1="74.0" x2="235.0" y2="82.0" class="ax"/><line x1="262.5" y1="74.0" x2="262.5" y2="82.0" class="ax"/><line x1="290.0" y1="74.0" x2="290.0" y2="82.0" class="ax"/><line x1="317.5" y1="74.0" x2="317.5" y2="82.0" class="ax"/><line x1="345.0" y1="74.0" x2="345.0" y2="82.0" class="ax"/><line x1="372.5" y1="74.0" x2="372.5" y2="82.0" class="ax"/><line x1="400.0" y1="74.0" x2="400.0" y2="82.0" class="ax"/><line x1="427.5" y1="74.0" x2="427.5" y2="82.0" class="ax"/><line x1="455.0" y1="74.0" x2="455.0" y2="82.0" class="ax"/><line x1="482.5" y1="74.0" x2="482.5" y2="82.0" class="ax"/><line x1="510.0" y1="74.0" x2="510.0" y2="82.0" class="ax"/><line x1="537.5" y1="74.0" x2="537.5" y2="82.0" class="ax"/><line x1="565.0" y1="74.0" x2="565.0" y2="82.0" class="ax"/><line x1="592.5" y1="74.0" x2="592.5" y2="82.0" class="ax"/><line x1="620.0" y1="74.0" x2="620.0" y2="82.0" class="ax"/><line x1="647.5" y1="74.0" x2="647.5" y2="82.0" class="ax"/><line x1="675.0" y1="74.0" x2="675.0" y2="82.0" class="ax"/><line x1="702.5" y1="74.0" x2="702.5" y2="82.0" class="ax"/><line x1="730.0" y1="74.0" x2="730.0" y2="82.0" class="ax"/><path d="M411.0,71.0 L418.0,78.0 L411.0,85.0 L404.0,78.0 Z" class="f-gold"/><text x="411.0" y="64.0" class="mid it b t-gold">v*ᵢ</text><line x1="70.0" y1="100.0" x2="97.5" y2="100.0" class="s-muted"/><text x="83.8" y="118.0" class="mid sm t-muted">Δ</text>
-<g class="token"><rect x="301.0" y="69.0" width="220.0" height="18.0" rx="0" class="f-gold soft2"/><text x="411.0" y="112.0" class="mid t-gold b">v*ᵢ ± e/2</text><text x="400.0" y="150.0" class="mid t-muted">the target: within e/2 of the fixed point</text><text x="798.0" y="12.0" class="fc">1 / 3</text></g>
-<g class="token"><rect x="301.0" y="69.0" width="220.0" height="18.0" rx="0" class="f-gold soft2"/><text x="411.0" y="112.0" class="mid t-gold b">v*ᵢ ± e/2</text><line x1="290.0" y1="58.0" x2="290.0" y2="98.0" class="s-green w3"/><line x1="537.5" y1="58.0" x2="537.5" y2="98.0" class="s-green w3"/><rect x="290.0" y="69.0" width="247.5" height="18.0" rx="0" class="f-green soft"/><text x="290.0" y="50.0" class="end sm t-green b">demand of (i, +1)</text><text x="537.5" y="50.0" class="sm t-green b">demand of (i, −1)</text><text x="400.0" y="150.0" class="mid t-muted">floors round the two demands outwards, to the grid: less than Δ lost on each side</text><text x="798.0" y="12.0" class="fc">2 / 3</text></g>
-<g class="token"><line x1="290.0" y1="58.0" x2="290.0" y2="98.0" class="s-green w3"/><line x1="537.5" y1="58.0" x2="537.5" y2="98.0" class="s-green w3"/><rect x="290.0" y="69.0" width="247.5" height="18.0" rx="0" class="f-green soft"/><text x="290.0" y="50.0" class="end sm t-green b">demand of (i, +1)</text><text x="537.5" y="50.0" class="sm t-green b">demand of (i, −1)</text><circle cx="455.0" cy="78.0" r="6.0" class="f-ink"/><text x="455.0" y="112.0" class="mid b it">Δpᵢ</text><text x="400.0" y="150.0" class="mid t-green b">any price meeting both demands:  |Δpᵢ − v*ᵢ| < e/2 + Δ < e</text><text x="798.0" y="12.0" class="fc">3 / 3</text></g>
+<g class="token"><rect x="301.0" y="69.0" width="220.0" height="18.0" rx="0" class="f-gold soft2"/><text x="411.0" y="112.0" class="mid t-gold b">v*ᵢ ± 1/8</text><text x="400.0" y="150.0" class="mid t-muted">the target: within 1/8 of the fixed point</text><text x="798.0" y="12.0" class="fc">1 / 3</text></g>
+<g class="token"><rect x="301.0" y="69.0" width="220.0" height="18.0" rx="0" class="f-gold soft2"/><text x="411.0" y="112.0" class="mid t-gold b">v*ᵢ ± 1/8</text><line x1="290.0" y1="58.0" x2="290.0" y2="98.0" class="s-green w3"/><line x1="537.5" y1="58.0" x2="537.5" y2="98.0" class="s-green w3"/><rect x="290.0" y="69.0" width="247.5" height="18.0" rx="0" class="f-green soft"/><text x="290.0" y="50.0" class="end sm t-green b">demand of (i, +1)</text><text x="537.5" y="50.0" class="sm t-green b">demand of (i, −1)</text><text x="400.0" y="150.0" class="mid t-muted">floors round the two demands outwards, to the grid: less than Δ lost on each side</text><text x="798.0" y="12.0" class="fc">2 / 3</text></g>
+<g class="token"><line x1="290.0" y1="58.0" x2="290.0" y2="98.0" class="s-green w3"/><line x1="537.5" y1="58.0" x2="537.5" y2="98.0" class="s-green w3"/><rect x="290.0" y="69.0" width="247.5" height="18.0" rx="0" class="f-green soft"/><text x="290.0" y="50.0" class="end sm t-green b">demand of (i, +1)</text><text x="537.5" y="50.0" class="sm t-green b">demand of (i, −1)</text><circle cx="455.0" cy="78.0" r="6.0" class="f-ink"/><text x="455.0" y="112.0" class="mid b it">Δpᵢ</text><text x="400.0" y="150.0" class="mid t-green b">any price meeting both demands:  |Δpᵢ − v*ᵢ| < 1/8 + Δ < 1/4</text><text x="798.0" y="12.0" class="fc">3 / 3</text></g>
 </svg>
 <!-- /svg:grid -->
-                <div class="hint"><kbd>Space</kbd> next frame &nbsp; (not to scale: really $e = 16\Delta/t$)</div>
+                <div class="hint"><kbd>Space</kbd> next frame &nbsp; (not to scale: really $\tfrac18 = 8\Delta/s$)</div>
             </div>
         </div>
 
-        <div id="consistency" class="step" data-x="0" data-y="1560">
+        <div id="consistency" class="step" data-x="2000" data-y="780">
             <div class="kicker"><span class="num">II</span>Reduction, step 3</div>
             <h2>Why this oracle is <em>consistent</em></h2>
             <p>Let $(i,h)$ have the largest surplus, and let it be $\ge 0$. Put $u = h\,(v^*_i - z_i)$.</p>
             <ul>
-                <li class="slide_step">The surplus is $\ge 0$: so $u \ge e/2$. The error at $i$ is real.</li>
+                <li class="slide_step">The surplus is $\ge 0$: so $u \ge \tfrac18$. The error at $i$ is real.</li>
                 <li class="slide_step">The floors lose less than $\Delta$: so $\|v^*-z\|_\infty \le u+\Delta$. Coordinate $i$ is almost the worst.</li>
                 <li class="slide_step">Contraction: $h\,(F_i(z)-v^*_i) \ge -\beta\,(u+\Delta)$.</li>
-                <li class="slide_step">Add up: $h\,(F_i(z)-z_i) \ \ge\ u - \beta(u+\Delta) \ \ge\ tu - \Delta \ \ge\ 8\Delta - \Delta \ \gt\ 0$.</li>
+                <li class="slide_step">Add up: $h\,(F_i(z)-z_i) \ \ge\ u - \beta(u+\Delta) \ \ge\ su - \Delta \ \ge\ 8\Delta - \Delta \ \gt\ 0$.</li>
             </ul>
             <div class="slide_step">
                 <div class="card ok">
                     <span class="lab">Conclusion</span>
-                    The answer at $i$ is $h$, as the promise requires. So price search returns a price meeting all these demands: $\|\Delta p - v^*\|_\infty \le e/2+\Delta \lt e$.
+                    The answer at $i$ is $h$, as the promise requires. So price search returns a price with $\|\Delta p - v^*\|_\infty \lt \tfrac18+\Delta \lt \tfrac14$. Then <b>Even wins from $i$ exactly when $\Delta p_i \gt \tfrac12$</b>.
                 </div>
             </div>
+            <div class="src">The argument of Comin, Section 3, applied to the stopping game</div>
         </div>
 
-        <div id="bill2" class="step" data-x="1000" data-y="1560">
+        <div id="bill2" class="step" data-x="3000" data-y="780">
             <div class="kicker"><span class="num">II</span>Reduction</div>
             <h2>The parameters for parity games</h2>
             <table class="tab">
                 <tr><th>What</th><th>Value</th></tr>
                 <tr><td>dimension of the search</td><td>$N = n$</td></tr>
-                <tr><td>largest reward</td><td>$U = (2n+1)^{d-1}$</td></tr>
-                <tr><td>discount</td><td>$t \approx 1/(64n^3U)$, &nbsp; $\beta = 1-t$</td></tr>
-                <tr><td>accuracy</td><td>$e \approx t/(16n^2U)$</td></tr>
-                <tr><td>grid step and bound</td><td>$\Delta = te/16$, &nbsp; $R = \lceil 2/\Delta\rceil$</td></tr>
-                <tr><td>search parameter</td><td>$L = 1+\lceil\log_2(NR+2)\rceil = O((d+1)\log n)$</td></tr>
+                <tr><td>stop probabilities</td><td>$s_q = (8n)^{-(q+1)}$, &nbsp; smallest $s = (8n)^{-d}$</td></tr>
+                <tr><td>target accuracy</td><td>$\tfrac18$, a constant</td></tr>
+                <tr><td>grid step and bound</td><td>$\Delta = s/64$, &nbsp; $R = 128\,(8n)^d$</td></tr>
+                <tr><td>search parameter</td><td>$L = 1+\lceil\log_2(NR+2)\rceil = O(d\log n)$</td></tr>
                 <tr><td>one query</td><td>$O(m+n)$ operations</td></tr>
             </table>
             <div class="slide_step">
                 <div class="card">
                     <span class="lab">On the three-vertex example</span>
-                    $t = 2^{-17}$, &nbsp; $e = 2^{-30}$, &nbsp; $\Delta = 2^{-51}$, &nbsp; $R = 2^{52}$, &nbsp; $L = 55$.
+                    $s = 24^{-3}$, &nbsp; $\Delta = 1/884\,736$, &nbsp; $R = 1\,769\,472$, &nbsp; $L = 24$.
                 </div>
             </div>
-            <div class="slide_step"><p class="small">After the search: read the winners from the signs of $\Delta p$, and the strategies from the best edges.</p></div>
-        </div>
-
-        <div id="leanroute" class="step" data-x="2000" data-y="1560">
-            <div class="kicker"><span class="num">II</span>Reduction, a variant</div>
-            <h2>A shorter route, <em>checked in Lean</em></h2>
-            <ul>
-                <li><b>Stopping game.</b> At a vertex of priority $q$, stop with probability $(8n)^{-(q+1)}$, and pay 1 if $q$ is even. <mut>(Here the smallest priority wins.)</mut></li>
-                <li><b>Separation.</b> The value is $\ge \tfrac34$ where Even wins and $\le \tfrac14$ where Odd wins. Positional determinacy comes for free.</li>
-                <li><b>Anchor.</b> To decide vertex $a$, use points with $x_a = \tfrac12$: $\ x_j = \tfrac12 + (p_j-p_a)/R$, with $R = 4(8n)^d$.</li>
-                <li><b>Reply.</b> Asked about coordinate $i$: the sign of $T_i(x)-x_i$. One vertex, its edges, a few rationals.</li>
-            </ul>
             <div class="slide_step">
                 <div class="card ok">
                     <span class="lab">Lean 4 with Mathlib</span>
-                    <code>theorem parityGames_in_P : Nonempty (Turing.TM2ComputableInPolyTime GameInstance.encode (fun b =&gt; [b]) GameInstance.winner)</code>
+                    The theorem on the values is machine checked. So is the whole reduction, in OpenAI's anchored form of price search: <code>parityGames_in_P</code>. <a href="#b-lean">More</a>
                 </div>
-                <p class="tiny">It decides the winner at one vertex and gives no strategy. Priorities are in unary. <a href="#b-lean">More</a></p>
+                <p class="tiny">The slot form shown here is a paper proof. It gives the winning regions. For strategies, fix one edge at a time and ask again.</p>
             </div>
         </div>
 
     </div>
 
     <!-- camera target: the talk so far -->
-    <div id="overview_intermediate" class="step unclickable" data-duration="1500" data-x="4500" data-y="2500" data-scale="13"></div>
+    <div id="overview_intermediate" class="step unclickable" data-duration="1500" data-x="4500" data-y="2100" data-scale="12"></div>
 
     <!-- ========================= III. THE ALGORITHM ========================= -->
-    <div class="part" data-x="0" data-y="3300">
+    <div class="part" data-x="0" data-y="2520">
 
         <div id="sec-3" class="step section unclickable" data-fixed="1" data-duration="0" data-x="2000" data-y="-650" data-scale="2.6">
             <div class="sec-num">III</div>
@@ -571,7 +488,7 @@
             <h2>Where are we?</h2>
             <ol class="road">
                 <li class="done">What is price search?<span>A hidden box, and an oracle that is honest only where you are most wrong</span></li>
-                <li class="done">How do parity games reduce to it?<span>Priorities, rewards, a discount, a contraction, and signs</span></li>
+                <li class="done">How do parity games reduce to it?<span>A stopping game, a contraction, and signs</span></li>
                 <li class="now">What is the algorithm?<span>A recursive market of experts</span></li>
                 <li>Why is it polynomial?<span>$N^{38.5}L$ queries, and what one query costs</span></li>
             </ol>
@@ -775,7 +692,7 @@
             <div class="slide_step">
                 <div class="card">
                     <span class="lab">On the three-vertex example</span>
-                    $D = 7$, &nbsp; $r_0 \approx 1.3\cdot 10^{6}$, &nbsp; $P \approx 2\cdot 10^{32}$ queries. Zielonka's algorithm takes a microsecond.
+                    $D = 7$, &nbsp; $r_0 \approx 5.9\cdot 10^{5}$, &nbsp; $P \approx 10^{32}$ queries. Zielonka's algorithm takes a microsecond.
                 </div>
             </div>
             <div class="slide_step"><p class="tiny">The constants are whatever makes the proof close. Nobody has run this.</p></div>
@@ -807,7 +724,7 @@
     </div>
 
     <!-- ========================= IV. THE ANALYSIS ========================= -->
-    <div class="part" data-x="5000" data-y="3300">
+    <div class="part" data-x="5000" data-y="2520">
 
         <div id="sec-4" class="step section unclickable" data-fixed="1" data-duration="0" data-x="2000" data-y="-650" data-scale="2.6">
             <div class="sec-num">IV</div>
@@ -819,7 +736,7 @@
             <h2>Where are we?</h2>
             <ol class="road">
                 <li class="done">What is price search?<span>A hidden box, and an oracle that is honest only where you are most wrong</span></li>
-                <li class="done">How do parity games reduce to it?<span>Priorities, rewards, a discount, a contraction, and signs</span></li>
+                <li class="done">How do parity games reduce to it?<span>A stopping game, a contraction, and signs</span></li>
                 <li class="done">What is the algorithm?<span>A recursive market of experts</span></li>
                 <li class="now">Why is it polynomial?<span>$N^{38.5}L$ queries, and what one query costs</span></li>
             </ol>
@@ -1071,7 +988,7 @@
                     <li>For comparison: quasi-polynomial $n^{O(\log d)}$ since 2017, and Zielonka's exponential algorithm wins every benchmark.</li>
                 </ul>
             </div>
-            <div class="src">Comin, Section 6. Mean-payoff games: <a href="#b-mpg">backup</a></div>
+            <div class="src">Comin, Section 6</div>
         </div>
 
         <div id="checked" class="step" data-x="3000" data-y="1560">
@@ -1099,7 +1016,7 @@
             <h2>Take-away</h2>
             <ul>
                 <li><b>Price search</b>: find a hidden box, with an oracle that is honest only where you are most wrong.</li>
-                <li class="slide_step"><b>Games</b>: a contraction is honest exactly there. Priorities, rewards, discount, signs.</li>
+                <li class="slide_step"><b>Games</b>: a contraction is honest exactly there. A stopping game, a contraction, signs.</li>
                 <li class="slide_step"><b>Algorithm</b>: a market of four-slot experts proposes the prices. Recursion turns one honest sign into many.</li>
                 <li class="slide_step"><b>Bill</b>: $N^{38.5}L$ queries. Parity games in $n^{159}(d+1)^4$, or $n^{40}(d+1)$.</li>
             </ul>
@@ -1115,7 +1032,7 @@
 
     <!-- ============================== BACKUPS ============================== -->
 
-    <div id="b-anchored" class="step" data-fixed="1" data-duration="0" data-x="3000" data-y="6400">
+    <div id="b-anchored" class="step" data-fixed="1" data-duration="0" data-x="3500" data-y="5620">
         <div class="kicker">Backup</div>
         <h2>The <em>anchored</em> variant, as in Lean</h2>
         <ul>
@@ -1132,7 +1049,7 @@
         <div class="src"><a href="#problem">Back to the problem</a> &nbsp; <a href="#checked">Back to the status</a></div>
     </div>
 
-    <div id="b-lean" class="step" data-fixed="1" data-duration="0" data-x="4000" data-y="6400">
+    <div id="b-lean" class="step" data-fixed="1" data-duration="0" data-x="4500" data-y="5620">
         <div class="kicker">Backup</div>
         <h2>The <em>Lean</em> statement</h2>
 <pre class="code"><span class="k">theorem</span> parityGames_in_P :
@@ -1146,28 +1063,10 @@
             <li>Proof: upstream gives one step of the price machine as a polynomial-time procedure. Our reply procedure answers its query. The loop runs for polynomially many rounds.</li>
             <li>Axioms: <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. No <code>sorry</code>.</li>
         </ul>
-        <div class="src"><a href="#leanroute">Back to the reduction</a> &nbsp; <a href="#checked">Back to the status</a></div>
+        <div class="src"><a href="#bill2">Back to the reduction</a> &nbsp; <a href="#checked">Back to the status</a></div>
     </div>
 
-    <div id="b-mpg" class="step" data-fixed="1" data-duration="0" data-x="5000" data-y="6400">
-        <div class="kicker">Backup</div>
-        <h2><em>Mean-payoff</em> games</h2>
-        <ul>
-            <li>Integer rewards can be huge. First <b>compress</b> them: new rewards with $O(n^4)$ bits that keep the order of all cycle means. This uses lattice reduction, in $O(n^{40})$ operations.</li>
-            <li>Then the same chain, now with $L = O(n^4)$: discount, Bellman map, sign oracle, price search.</li>
-            <li>Values: evaluate the cycles of the optimal strategies with the original rewards.</li>
-        </ul>
-        <table class="tab">
-            <tr><th>Search</th><th>Mean-payoff games</th><th>Parity games</th></tr>
-            <tr><td>full market</td><td>$O(m+n^{181})$</td><td>$O(m+n^{161}(d+1)^5)$</td></tr>
-            <tr><td>sampled market</td><td>$O(m+n^{175})$</td><td>$O(m+n^{159}(d+1)^4)$</td></tr>
-            <tr><td>Hajiaghayi and Mittal</td><td>$O(m+n^{58.70})$</td><td>$O(m+n^{40}(d+1))$</td></tr>
-        </table>
-        <p class="small">Against the pseudo-polynomial $O(mn^2W)$: the new bound wins when the largest reward $W$ exceeds about $n^{173}/m$.</p>
-        <div class="src">Comin, Theorems 1 and 2, Corollary 3, Section 6.1 &nbsp; <a href="#total">Back to the bill</a></div>
-    </div>
-
-    <div id="b-refs" class="step" data-fixed="1" data-duration="0" data-x="6000" data-y="6400">
+    <div id="b-refs" class="step" data-fixed="1" data-duration="0" data-x="5500" data-y="5620">
         <div class="kicker">Backup</div>
         <h2>References</h2>
         <ul class="tight">
@@ -1176,23 +1075,19 @@
             <li>M. Hajiaghayi, D. Mittal. <i>Explicit polynomial bounds for linear programming and maximum-norm fixed points</i>. Hexagon 2612.00833, December 2026.</li>
             <li>J. Fearnley. <i>How OpenAI solved the $L_\infty$-norm contraction problem in polynomial time</i>. arXiv:2612.02217, 2026.</li>
             <li>X. Chen, Y. Li, M. Yannakakis. <i>Computing a fixed point of contraction maps in polynomial queries</i>. J. ACM, 2025.</li>
-            <li>M. Jurdziński. <i>Deciding the winner in parity games is in UP ∩ co-UP</i>. Inform. Process. Lett., 1998.</li>
-            <li>U. Zwick, M. Paterson. <i>The complexity of mean payoff games on graphs</i>. Theoret. Comput. Sci., 1996.</li>
             <li>C. Calude, S. Jain, B. Khoussainov, W. Li, F. Stephan. <i>Deciding parity games in quasi-polynomial time</i>. STOC 2017.</li>
-            <li>C. Comin, R. Rizzi. <i>Improved pseudo-polynomial bound for the value problem and optimal strategy synthesis in mean payoff games</i>. Algorithmica, 2017.</li>
         </ul>
         <div class="src"><a href="#claims">Back to the claims</a></div>
     </div>
 
     <!-- must be the LAST slide in the file -->
-    <div id="overview" class="step" data-duration="0" data-x="4500" data-y="2500" data-scale="13"></div>
+    <div id="overview" class="step" data-duration="0" data-x="4500" data-y="2100" data-scale="12"></div>
 
 </div>
 
 <div id="backup-links">
     <a href="#b-anchored">The anchored variant</a>
     <a href="#b-lean">The Lean statement</a>
-    <a href="#b-mpg">Mean-payoff games</a>
     <a href="#b-refs">References</a>
 </div>
 

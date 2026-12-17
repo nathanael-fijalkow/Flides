@@ -270,24 +270,25 @@ def edge_path(e, cy):
         "ca": f"M{CX-12},{cy+24} C{CX-80},{cy+112} {AX+80},{cy+112} {AX+13},{cy+25}",
     }[e]
 
-EDGE_LABEL = {"aa": (AX, -78), "bb": (BX, -81), "cc": (CX, -78), "ab": (275, -36),
-              "ba": (275, 50), "bc": (525, -9), "ca": (400, 107)}
-
-def arena(cy, edge_labels=None, prios=True):
+def arena(cy, stops=False):
+    """the running example: a (Even, priority 1), b (Odd, priority 2), c (Even, priority 0)"""
     s = ""
     for e in ["aa", "bb", "cc", "ab", "ba", "bc", "ca"]:
         s += P(edge_path(e, cy), "muted", "w2")
     s += C(AX, cy, 26, "f-card s-even w3") + R(BX - 26, cy - 26, 52, 52, "f-card s-odd w3", 4) + C(CX, cy, 26, "f-card s-even w3")
     for x, n in ((AX, "a"), (BX, "b"), (CX, "c")):
         s += T(x, cy + 7, n, "mid it b big")
-    if prios:
-        s += T(AX - 36, cy + 5, "priority 0", "end sm t-muted")
-        s += T(BX, cy + 48, "priority 1", "mid sm t-muted")
-        s += T(CX + 36, cy + 5, "priority 2", "sm t-muted")
-    if edge_labels:
-        for e, lab in edge_labels.items():
-            x, dy = EDGE_LABEL[e]
-            s += T(x, cy + dy, lab, "mid b " + ("t-even" if lab.startswith("+") else "t-odd"))
+    if not stops:
+        s += T(AX - 36, cy + 5, "priority 1", "end sm t-muted")
+        s += T(BX, cy + 48, "priority 2", "mid sm t-muted")
+        s += T(CX + 36, cy + 5, "priority 0", "sm t-muted")
+    else:
+        s += T(AX - 36, cy - 12, "priority 1", "end sm t-muted")
+        s += T(AX - 36, cy + 6, "stop 1/24\u00b2", "end sm b") + T(AX - 36, cy + 24, "pays 0", "end sm b t-odd")
+        s += T(BX, cy + 48, "priority 2", "mid sm t-muted")
+        s += T(BX, cy + 66, '<tspan class="b">stop 1/24\u00b3</tspan>   <tspan class="b t-even">pays 1</tspan>', "mid sm")
+        s += T(CX + 36, cy - 12, "priority 0", "sm t-muted")
+        s += T(CX + 36, cy + 6, "stop 1/24", "sm b") + T(CX + 36, cy + 24, "pays 1", "sm b t-even")
     return s
 
 def hl(edges, cy, col="gold"):
@@ -307,26 +308,26 @@ def fig_arena():
     base = arena(cy)
     cap = lambda s, c="": T(400, 250, s, "mid " + c)
     frames = [
-        hl(["ab", "ba"], cy) + nodes_over(cy) + cap("a \u2192 b \u2192 a \u2192 b \u2192 \u2026   priorities 0, 1, 0, 1, \u2026   largest seen forever: 1.  Odd wins this play.", "t-odd"),
-        hl(["aa"], cy) + nodes_over(cy) + cap("Even does better: stay at a.   Priorities 0, 0, 0, \u2026   Even wins.", "t-even"),
-        hl(["bb"], cy) + nodes_over(cy) + cap("From b, Odd stays at b.   Priorities 1, 1, 1, \u2026   Odd wins.", "t-odd"),
-        hl(["cc"], cy) + nodes_over(cy) + cap("From c, Even stays at c.   Priorities 2, 2, 2, \u2026   Even wins.", "t-even"),
-        nodes_over(cy, {"a": "f-even soft2", "b": "f-odd soft2", "c": "f-even soft2"})
-        + cap("Winning regions: Even wins from a and c, Odd wins from b.", "b"),
+        hl(["cc"], cy) + nodes_over(cy) + cap("From c, Even stays at c.   Priorities 0, 0, 0, \u2026   Even wins.", "t-even"),
+        hl(["aa"], cy) + nodes_over(cy) + cap("From a, if Even stays at a:   priorities 1, 1, 1, \u2026   Odd wins.", "t-odd"),
+        hl(["ab", "bb"], cy) + nodes_over(cy) + cap("Even moves to b and hopes that Odd stays there:   2, 2, 2, \u2026   Even would win.", "t-even"),
+        hl(["ab", "ba"], cy) + nodes_over(cy) + cap("Odd sends the token back:   1, 2, 1, 2, \u2026   smallest seen forever: 1.   Odd wins.", "t-odd"),
+        nodes_over(cy, {"a": "f-odd soft2", "b": "f-odd soft2", "c": "f-even soft2"})
+        + cap("Winning regions: Odd wins from a and b, Even wins from c.", "b"),
     ]
     return figure(800, 258, base, frames)
 
-def fig_rewards():
-    cy = 112
-    lab = {"aa": "+1", "ab": "+1", "ba": "\u22127", "bb": "\u22127", "bc": "\u22127", "ca": "+49", "cc": "+49"}
-    base = arena(cy, lab)
+def fig_stopping():
+    cy = 104
+    base = arena(cy, stops=True)
     cap = lambda s, c="": T(400, 250, s, "mid " + c)
     frames = [
-        hl(["aa"], cy) + nodes_over(cy) + cap("cycle a:   mean +1 > 0.   Largest priority 0: even.", "t-even"),
-        hl(["ab", "ba"], cy) + nodes_over(cy) + cap("cycle a b:   mean (1 \u2212 7) / 2 = \u22123 < 0.   Largest priority 1: odd.", "t-odd"),
-        hl(["bb"], cy) + nodes_over(cy) + cap("cycle b:   mean \u22127 < 0.   Largest priority 1: odd.", "t-odd"),
-        hl(["ab", "bc", "ca"], cy) + nodes_over(cy) + cap("cycle a b c:   mean (1 \u2212 7 + 49) / 3 = 43/3 > 0.   Largest priority 2: even.", "t-even"),
-        hl(["cc"], cy) + nodes_over(cy) + cap("cycle c:   mean +49 > 0.   Largest priority 2: even.", "t-even"),
+        hl(["cc"], cy) + nodes_over(cy) + cap("Loop at c: the game stops at c and pays 1.   Value 1.", "t-even"),
+        hl(["aa"], cy) + nodes_over(cy) + cap("Loop at a: the game stops at a and pays 0.   Value 0.", "t-odd"),
+        hl(["ab", "ba"], cy) + nodes_over(cy) + cap("Cycle a b: each round stops at a with chance 1/24\u00b2, at b with chance 1/24\u00b3.", ""),
+        hl(["ab", "ba"], cy) + nodes_over(cy) + cap("So it stops at a 24 times more often than at b:   Even gets about 1/25.", "t-odd"),
+        nodes_over(cy, {"a": "f-odd soft2", "b": "f-odd soft2", "c": "f-even soft2"})
+        + cap("Values: 0.04 at a,  0.04 at b,  1 at c.   Below 1/4: Odd wins.   Above 3/4: Even wins.", "b"),
     ]
     return figure(800, 258, base, frames)
 
@@ -345,7 +346,7 @@ def fig_contraction():
         ["F(x) has error \u2264 \u03b2u"],
         ["F\u00b2(x) has error \u2264 \u03b2\u00b2u"],
         ["F\u00b3(x) has error \u2264 \u03b2\u00b3u"],
-        ["Each step gains a factor \u03b2.", "With \u03b2 = 1 \u2212 t, halving the", "error takes about 1/t steps."],
+        ["Each step gains a factor \u03b2.", "With \u03b2 = 1 \u2212 s, halving the", "error takes about 1/s steps."],
     ]
     msgs[0] = ["x has error", "u = \u2016x \u2212 v*\u2016\u221e", "(largest coordinate error)"]
     for k in range(5):
@@ -403,31 +404,31 @@ def fig_keyfact():
     return figure(800, 322, base, frames)
 
 def fig_liar():
-    X = lambda v: 150 + (v + 0.6) / 1.7 * 600
-    rows = [("a", "Even", 46, Fr(1, 49), Fr(-1, 2)), ("b", "Odd", 118, Fr(-1, 7), Fr(-1, 4)), ("c", "Even", 190, Fr(1), Fr(1))]
-    vstar = {"a": "1/49", "b": "\u22121/7", "c": "1"}
-    zs = {"a": "\u22121/2", "b": "\u22121/4", "c": "1"}
+    X = lambda v: 200 + v * 500
+    rows = [("a", "Even", 46, 0.04, 0.5), ("b", "Odd", 118, 0.04, 0.25), ("c", "Even", 190, 1, 1)]
+    vstar = {"a": "v* \u2248 0.04", "b": "v* \u2248 0.04", "c": "v* = 1"}
+    zs = {"a": "z = 1/2", "b": "z = 1/4"}
     base = ""
     for n, who, y, v, z in rows:
-        base += L(X(-0.6), y, X(1.1), y)
-        for t in (-0.5, 0, 0.5, 1):
+        base += L(X(-0.1), y, X(1.1), y)
+        for t in (0, 0.25, 0.5, 0.75, 1):
             base += L(X(t), y - 4, X(t), y + 4)
             if n == "c":
-                base += T(X(t), y + 40, num(t if t != int(t) else int(t)), "mid sm t-muted")
+                base += T(X(t), y + 40, {0: "0", 0.25: "1/4", 0.5: "1/2", 0.75: "3/4", 1: "1"}[t], "mid sm t-muted")
         base += T(40, y + 5, n, "it b big") + T(58, y + 5, f"({who})", "sm " + ("t-even" if who == "Even" else "t-odd"))
-        base += diamond(X(v), y, 7) + T(X(v), y - 13, "v* = " + vstar[n], "mid sm t-gold b")
+        base += diamond(X(v), y, 7) + T(X(v), y - 13, vstar[n], "mid sm t-gold b")
     dots = ""
     for n, who, y, v, z in rows:
         if n == "c":
             dots += C(X(z), y, 9, "f-none s-ink w2") + T(X(z) - 14, y + 21, "z = 1: exact", "sm b end")
         else:
-            dots += C(X(z), y, 6, "f-ink") + T(X(z), y + 21, "z = " + zs[n], "mid sm b")
+            dots += C(X(z), y, 6, "f-ink") + T(X(z), y + 21, zs[n], "mid sm b")
     ya, yb = rows[0][2], rows[1][2]
-    arr_a = A(X(-0.5) + 9, ya, X(-0.5) + 80, ya, "green", "w5") + T(X(0.3), ya - 12, "sign +: go up.  Correct.", "t-green b")
-    arr_b = A(X(-0.25) - 9, yb, X(-0.25) - 80, yb, "odd", "w5") + T(X(0.3), yb - 12, "sign \u2212: go down.  Wrong!", "t-odd b")
+    arr_a = A(X(0.5) - 9, ya, X(0.5) - 80, ya, "green", "w5") + T(X(0.56), ya - 12, "sign \u2212: go down.  Correct.", "t-green b")
+    arr_b = A(X(0.25) + 9, yb, X(0.25) + 80, yb, "odd", "w5") + T(X(0.46), yb - 12, "sign +: go up.  Wrong!", "t-odd b")
     cap = lambda s: T(400, 256, s, "mid t-muted")
     frames = [
-        dots + cap("errors: 0.52 at a,  0.11 at b,  0 at c.   The largest error is at a."),
+        dots + cap("errors: 0.46 at a,  0.21 at b,  0 at c.   The largest error is at a."),
         dots + arr_a + cap("at a, the coordinate of largest error, the sign of F(z) \u2212 z is right"),
         dots + arr_a + arr_b + cap("at b the sign of F(z) \u2212 z points away from v*"),
     ]
@@ -442,16 +443,16 @@ def fig_grid():
     v = 0.4
     base += diamond(X(v), y, 7) + T(X(v), y - 14, "v*\u1d62", "mid it b t-gold")
     base += L(X(-12), y + 22, X(-11), y + 22, "s-muted") + T(X(-11.5), y + 40, "\u0394", "mid sm t-muted")
-    band = R(X(v - 4), y - 9, X(v + 4) - X(v - 4), 18, "f-gold soft2") + T(X(v), y + 34, "v*\u1d62 \u00b1 e/2", "mid t-gold b")
+    band = R(X(v - 4), y - 9, X(v + 4) - X(v - 4), 18, "f-gold soft2") + T(X(v), y + 34, "v*\u1d62 \u00b1 1/8", "mid t-gold b")
     brk = (L(X(-4), y - 20, X(-4), y + 20, "s-green w3") + L(X(5), y - 20, X(5), y + 20, "s-green w3")
            + R(X(-4), y - 9, X(5) - X(-4), 18, "f-green soft")
            + T(X(-4), y - 28, "demand of (i, +1)", "end sm t-green b") + T(X(5), y - 28, "demand of (i, \u22121)", "sm t-green b"))
     pt = C(X(2), y, 6, "f-ink") + T(X(2), y + 34, "\u0394p\u1d62", "mid b it")
     cap = lambda s, c="t-muted": T(400, 150, s, "mid " + c)
     frames = [
-        band + cap("the target: within e/2 of the fixed point"),
+        band + cap("the target: within 1/8 of the fixed point"),
         band + brk + cap("floors round the two demands outwards, to the grid: less than \u0394 lost on each side"),
-        brk + pt + cap("any price meeting both demands:  |\u0394p\u1d62 \u2212 v*\u1d62| < e/2 + \u0394 < e", "t-green b"),
+        brk + pt + cap("any price meeting both demands:  |\u0394p\u1d62 \u2212 v*\u1d62| < 1/8 + \u0394 < 1/4", "t-green b"),
     ]
     return figure(800, 158, base, frames)
 
@@ -857,7 +858,7 @@ def fig_exp_total():
 
 FIGS = {
     "bisection": fig_bisection, "slots": fig_slots, "box": fig_box, "oracle": fig_oracle,
-    "adversary": fig_adversary, "arena": fig_arena, "rewards": fig_rewards,
+    "adversary": fig_adversary, "arena": fig_arena, "stopping": fig_stopping,
     "contraction": fig_contraction, "keyfact": fig_keyfact, "liar": fig_liar, "grid": fig_grid,
     "expert": fig_expert, "market": fig_market, "seen": fig_seen, "amplify": fig_amplify,
     "probe": fig_probe, "tree": fig_tree, "median": fig_median, "boost": fig_boost,
