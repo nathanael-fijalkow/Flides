@@ -1,0 +1,649 @@
+/*
+   This file has two parts:
+     1. a generic CSS reset + base typography (safe to tweak: sizes,
+        colors, the "a" link style, etc.)
+     2. the "Slides specific part" below - the opacity/visibility rules
+        that make step reveal, token animations and the overview modes
+        work. Leave those alone unless you know what you're changing.
+
+   Add your own per-slide rules (image widths, custom color classes,
+   etc.) at the bottom of this file as your talk grows.
+*/
+
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 100%;
+    font: inherit;
+    vertical-align: baseline;
+}
+
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section {
+    display: block;
+}
+body {
+    line-height: 1;
+}
+ol, ul {
+    list-style: none;
+}
+blockquote, q {
+    quotes: none;
+}
+blockquote:before, blockquote:after,
+q:before, q:after {
+    content: '';
+    content: none;
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+red {
+   color: red;
+}
+
+blue {
+   color: blue;
+}
+
+green {
+   color: green;
+}
+
+orange {
+   color: orange;
+}
+
+mauve {
+   color: #E0B0FF;
+}
+
+body {
+    font-family: 'PT Sans', sans-serif;
+    min-height: 740px;
+}
+
+h1,h2,h3,h4 {
+    text-align: center;
+}
+
+b, strong { font-weight: bold }
+i, em { font-style: italic }
+
+a {
+    color: inherit;
+    text-decoration: none;
+    padding: 0 0.1em;
+    background: rgba(255,255,255,0.5);
+    text-shadow: -1px -1px 2px rgba(100,100,100,0.9);
+    border-radius: 0.2em;
+
+    -webkit-transition: 0.5s;
+    -moz-transition:    0.5s;
+    -ms-transition:     0.5s;
+    -o-transition:      0.5s;
+    transition:         0.5s;
+}
+
+a:hover,
+a:focus {
+    background: rgba(255,255,255,1);
+    text-shadow: -1px -1px 2px rgba(100,100,100,0.5);
+}
+
+.step {
+    position: relative;
+    width: 900px;
+    padding: 40px;
+    margin: 0;
+
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing:    border-box;
+    -ms-box-sizing:     border-box;
+    -o-box-sizing:      border-box;
+    box-sizing:         border-box;
+
+    font-family: 'PT Serif', georgia, serif;
+    font-size: 30px;
+    line-height: 1.5;
+
+    -webkit-transition: opacity .1s;
+    -moz-transition:    opacity .1s;
+    -ms-transition:     opacity .1s;
+    -o-transition:      opacity .1s;
+    transition:         opacity .1s;
+}
+
+.flides-slide-number {
+    position: absolute;
+    right: 25px;
+    bottom: 15px;
+    font-family: 'PT Sans', sans-serif;
+    font-size: 26px;
+    line-height: 1;
+    opacity: .7;
+    pointer-events: none;
+}
+
+h1 {
+    font-size: 200px;
+}
+
+h2 {
+    font-size: 100px;
+    line-height: 1.1;
+}
+
+h3 {
+    font-size: 40px;
+}
+
+h4 {
+    font-size: 30px;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* side-by-side layout: put an image and some text as direct children */
+.row {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.row img {
+    flex: 0 0 auto;
+}
+
+/* rows pairing a text block with a screenshot: same image width across
+   all rows, height follows each image's own aspect ratio (no letterboxing) */
+.picture-row {
+    margin-bottom: 0;
+}
+
+.picture-row .small,
+.picture-row .highlight {
+    flex: 1 1 auto;
+}
+
+.picture-row .image-box {
+    flex: 0 0 200px;
+    width: 200px;
+}
+
+.picture-row .image-box img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.small {
+    font-size: 20px;
+}
+
+.highlight {
+    font-size: 30px;
+}
+
+ul {
+    display: block;
+    list-style: none;
+    margin: 10px 0 10px 60px;
+}
+
+li {
+    position: relative;
+    font-size: .7em;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    padding-left: 20px;
+}
+
+li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: .5em;
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    border-radius: 3px;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.box {
+    position: relative;
+    display: inline-block;
+    margin-top: 35px;
+    padding: 20px 35px;
+    border: 2px solid orange;
+    border-radius: 16px;
+    background: rgba(255,165,0,0.08);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+}
+
+/* add one of these alongside "box" to change its accent colour, e.g. class="box green" */
+.box.red   { border-color: red;   background: rgba(255,0,0,0.08); }
+.box.blue  { border-color: blue;  background: rgba(0,0,255,0.08); }
+.box.green { border-color: green; background: rgba(0,128,0,0.08); }
+.box.mauve { border-color: #E0B0FF; background: rgba(224,176,255,0.15); }
+
+.box[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -1.15em;
+    left: 20px;
+    padding: 0 8px;
+    font-family: 'PT Sans', sans-serif;
+    font-size: 1.1em;
+    line-height: 1;
+    font-weight: bold;
+    color: black;
+    background: transparent;
+}
+
+table {
+    width: 100%;
+}
+
+.slides {
+    padding: 0;
+}
+
+/*
+	Slides specific part
+*/
+
+#overview { 
+    display: none 
+}
+
+#flides { 
+    pointer-events: auto 
+}
+
+/*
+ opacity issues for animations (token)
+*/
+
+.token {
+    opacity: 0;
+}
+
+.token_invisible_past {
+    opacity: 0;
+}
+
+.token_invisible_future {
+    opacity: 0;
+}
+
+.token_visible {
+    opacity: 1;
+}
+
+/*
+ opacity issues for steps
+*/
+
+.step[data-fixed="1"] { 
+     opacity: 1;
+}
+
+.step.active { 
+     opacity: 1;
+}
+
+.step {
+     opacity: .1;
+}
+
+/*
+ opacity issues for slide_steps
+*/
+
+.slide_step.slide_step_visible { 
+     opacity: 1;
+}
+
+.slide_step.slide_step_hidden { 
+     opacity: .1;
+}
+
+.slide_step { 
+     opacity: .1;
+}
+
+/*
+ opacity issues for overview
+*/
+
+.flides-on-overview_intermediate .step.seen {
+    opacity: 1;
+}
+
+.flides-on-overview_intermediate .slide_step { 
+     opacity: 1;
+}
+
+.flides-on-overview .step {
+    opacity: 1;
+    cursor: pointer;
+}
+
+.flides-on-overview .slide_step {
+    opacity: 1;
+}
+
+/*
+ corner menu linking to the backup slides (budget, timeline, CV). It lives
+ outside #flides (a sibling in the body, see index.html) so the canvas
+ pan/zoom transform never touches it - position: fixed then places it in
+ the actual top-right of the screen instead of some point on the canvas.
+ Shown only while the overview is on screen.
+*/
+#backup-links {
+    display: none;
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 10;
+
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+
+    font-family: 'PT Sans', sans-serif;
+    font-size: 18px;
+}
+
+body.flides-on-overview #backup-links {
+    display: flex;
+}
+
+#backup-links a {
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* ==========================================================================
+   Theme of this deck: parity games and price search
+   (everything below is specific to this talk; the block above is the
+   starter kit, with its "Slides specific part" left untouched)
+   ========================================================================== */
+
+:root {
+    --ink: #1c2333;
+    --muted: #6b7385;
+    --paper: #faf8f3;
+    --card: #ffffff;
+    --line: #d9d4c7;
+    --even: #1d5fd1;     /* Even = Max */
+    --odd: #cf3a2f;      /* Odd = Min */
+    --gold: #b86e00;
+    --green: #1b7f4b;
+    --violet: #7446d8;
+    --sans: 'PT Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --serif: 'PT Serif', Georgia, serif;
+}
+
+html, body { background: var(--paper); color: var(--ink); }
+
+/* every slide has the same box, so titles do not jump between slides */
+.step {
+    height: 700px;
+    padding: 30px 44px 30px 44px;
+    font-size: 21px;
+    line-height: 1.42;
+}
+
+red    { color: var(--odd); }
+blue   { color: var(--even); }
+green  { color: var(--green); }
+orange { color: var(--gold); }
+mauve  { color: var(--violet); }
+mut    { color: var(--muted); }
+
+.kicker {
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+}
+.kicker .num { color: var(--gold); font-weight: bold; margin-right: .8em; }
+
+h2 {
+    font-size: 37px;
+    line-height: 1.15;
+    text-align: left;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+h2 em { font-style: italic; color: var(--gold); }
+h3 { font-size: 26px; text-align: left; }
+
+p { margin-bottom: 9px; }
+.small { font-size: 18px; }
+.tiny  { font-size: 15px; color: var(--muted); }
+.center { text-align: center; }
+b { font-weight: bold; }
+
+ul { margin: 4px 0 6px 6px; }
+li { font-size: 20px; line-height: 1.38; margin-bottom: 6px; padding-left: 20px; }
+li::before { width: 7px; height: 7px; top: .62em; background: var(--gold); }
+ul.tight li { font-size: 18px; margin-bottom: 3px; }
+
+/* definition / theorem / warning cards */
+.card {
+    position: relative;
+    background: var(--card);
+    border-left: 5px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    box-shadow: 0 1px 4px rgba(28,35,51,.10);
+    padding: 9px 16px 9px 16px;
+    margin: 8px 0 10px 0;
+    font-size: 19px;
+    line-height: 1.4;
+}
+.card .lab {
+    display: block;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2px;
+}
+.card.thm  { border-left-color: var(--even); }
+.card.thm .lab { color: var(--even); }
+.card.warn { border-left-color: var(--odd); }
+.card.warn .lab { color: var(--odd); }
+.card.ok   { border-left-color: var(--green); }
+.card.ok .lab { color: var(--green); }
+.card.idea { border-left-color: var(--violet); }
+.card.idea .lab { color: var(--violet); }
+.card p:last-child { margin-bottom: 0; }
+
+.cols { display: flex; gap: 22px; align-items: flex-start; }
+.cols > * { flex: 1 1 0; min-width: 0; }
+.cols.mid { align-items: center; }
+
+.src {
+    position: absolute;
+    left: 44px;
+    bottom: 16px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* tables of parameters and bills */
+table.tab { width: 100%; font-size: 18px; margin: 6px 0; }
+table.tab td, table.tab th { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+table.tab th { font-family: var(--sans); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+table.tab td.r { text-align: right; }
+
+/* pseudo-code */
+pre.code {
+    font-family: 'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    font-size: 16.5px;
+    line-height: 1.5;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 18px;
+    white-space: pre;
+}
+pre.code .c { color: var(--muted); font-style: italic; }
+pre.code .k { color: var(--even); font-weight: bold; }
+pre.code .o { color: var(--gold); font-weight: bold; }
+code { font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: .88em; }
+
+/* the chain of reductions and the roadmap */
+.chain { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; }
+.chain .node {
+    flex: 1 1 0;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 8px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.25;
+}
+.chain .node b { display: block; font-size: 18px; }
+.chain .node span { font-size: 14px; color: var(--muted); font-family: var(--sans); }
+.chain .arr { flex: 0 0 30px; display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 24px; }
+.chain .node.hot { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,110,0,.15); }
+
+ol.road { margin: 18px 0 0 0; counter-reset: road; }
+ol.road li {
+    counter-increment: road;
+    position: relative;
+    font-size: 24px;
+    margin: 0 0 14px 0;
+    padding: 12px 18px 12px 70px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    opacity: .45;
+}
+ol.road li::before {
+    content: counter(road, upper-roman);
+    position: absolute;
+    left: 18px; top: 50%;
+    width: auto; height: auto;
+    background: none;
+    transform: translateY(-50%);
+    font-family: var(--sans);
+    font-weight: bold;
+    font-size: 22px;
+    color: var(--gold);
+}
+ol.road li span { display: block; font-size: 16px; color: var(--muted); font-family: var(--sans); }
+ol.road li.now, ol.road.all li { opacity: 1; }
+ol.road li.now { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,110,0,.15); }
+ol.road li.done { opacity: .75; }
+
+/* figures: inline SVG written by art/figures.py */
+svg.fig { display: block; margin: 4px auto 0; overflow: visible; }
+svg.fig text { font-family: var(--sans); font-size: 16.5px; fill: var(--ink); }
+svg.fig .it { font-family: var(--serif); font-style: italic; }
+svg.fig .big { font-size: 20px; }
+svg.fig .sm { font-size: 14px; }
+svg.fig .b { font-weight: bold; }
+svg.fig .mid { text-anchor: middle; }
+svg.fig .end { text-anchor: end; }
+svg.fig .ax { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+svg.fig .thin { stroke: var(--line); stroke-width: 1; fill: none; }
+svg.fig .nofill { fill: none; }
+svg.fig .dash { stroke-dasharray: 5 4; }
+svg.fig .w2 { stroke-width: 2.2; }
+svg.fig .w3 { stroke-width: 3.2; }
+svg.fig .w5 { stroke-width: 5; }
+svg.fig .s-ink { stroke: var(--ink); }      svg.fig .f-ink { fill: var(--ink); }      svg.fig .t-ink { fill: var(--ink); }
+svg.fig .s-muted { stroke: var(--muted); }  svg.fig .f-muted { fill: var(--muted); }  svg.fig .t-muted { fill: var(--muted); }
+svg.fig .s-even { stroke: var(--even); }    svg.fig .f-even { fill: var(--even); }    svg.fig .t-even { fill: var(--even); }
+svg.fig .s-odd { stroke: var(--odd); }      svg.fig .f-odd { fill: var(--odd); }      svg.fig .t-odd { fill: var(--odd); }
+svg.fig .s-gold { stroke: var(--gold); }    svg.fig .f-gold { fill: var(--gold); }    svg.fig .t-gold { fill: var(--gold); }
+svg.fig .s-green { stroke: var(--green); }  svg.fig .f-green { fill: var(--green); }  svg.fig .t-green { fill: var(--green); }
+svg.fig .s-violet { stroke: var(--violet); } svg.fig .f-violet { fill: var(--violet); } svg.fig .t-violet { fill: var(--violet); }
+svg.fig .f-card { fill: var(--card); }      svg.fig .f-paper { fill: var(--paper); }  svg.fig .s-line { stroke: var(--line); }
+svg.fig .f-none { fill: none; }
+svg.fig .soft { fill-opacity: .16; }
+svg.fig .soft2 { fill-opacity: .32; }
+svg.fig .fc { font-size: 12px; fill: var(--muted); text-anchor: end; }   /* frame counter */
+
+/* frames fade instead of popping */
+.token { transition: opacity .25s ease; }
+
+.hint {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    text-align: right;
+    margin: 2px 4px 0 0;
+}
+.hint kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; background: var(--card); font-family: var(--sans); }
+
+/* slide numbers and the links */
+.flides-slide-number { font-size: 15px; right: 22px; bottom: 14px; color: var(--muted); }
+a { text-shadow: none; background: rgba(184,110,0,.10); }
+a:hover, a:focus { background: rgba(184,110,0,.22); text-shadow: none; }
+
+/* section titles: fixed slides above each part, read on the overviews */
+.step.section {
+    height: 170px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    text-align: center;
+    padding: 0;
+}
+.section .sec-num { font-family: var(--sans); font-size: 30px; font-weight: bold; letter-spacing: .4em; color: var(--gold); }
+.section .sec-name { font-size: 62px; line-height: 1.1; }
+.step.section .flides-slide-number { display: none; }
+
+/* the intermediate overview is a camera target only, like #overview */
+#overview_intermediate { display: none; }
+.flides-on-overview_intermediate .step[data-fixed="1"]:not(.section) { opacity: .1; }
+
+/* title slide */
+#title { display: flex; flex-direction: column; justify-content: center; }
+#title h1 { font-size: 62px; line-height: 1.08; text-align: left; font-weight: bold; margin-bottom: 14px; }
+#title h1 em { color: var(--gold); font-style: italic; }
+#title .sub { font-size: 26px; font-style: italic; color: var(--muted); margin-bottom: 34px; }
+#title .who { font-size: 22px; line-height: 1.4; }
+#title .who mut { font-size: 18px; }
+#title .based { margin-top: 26px; font-family: var(--sans); font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+/* per-slide tweaks */
+#claims .card { font-size: 18px; }
+#conclusion li { font-size: 21px; }
