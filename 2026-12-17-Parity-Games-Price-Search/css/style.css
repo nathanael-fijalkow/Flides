@@ -593,6 +593,7 @@ svg.fig .s-odd { stroke: var(--odd); }      svg.fig .f-odd { fill: var(--odd); }
 svg.fig .s-gold { stroke: var(--gold); }    svg.fig .f-gold { fill: var(--gold); }    svg.fig .t-gold { fill: var(--gold); }
 svg.fig .s-green { stroke: var(--green); }  svg.fig .f-green { fill: var(--green); }  svg.fig .t-green { fill: var(--green); }
 svg.fig .s-violet { stroke: var(--violet); } svg.fig .f-violet { fill: var(--violet); } svg.fig .t-violet { fill: var(--violet); }
+svg.fig .t-card { fill: var(--card); }
 svg.fig .f-card { fill: var(--card); }      svg.fig .f-paper { fill: var(--paper); }  svg.fig .s-line { stroke: var(--line); }
 svg.fig .f-none { fill: none; }
 svg.fig .soft { fill-opacity: .16; }
